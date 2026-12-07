@@ -453,6 +453,7 @@ html.modal-open { overflow: hidden; }
 .slot { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .55); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, .75); }
 .slot.on { border: 0; background: #fff; color: var(--accent-ink); font-size: 20px; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
 .slot.goal:not(.on) { border-color: #FFE58F; color: #FFE58F; }
+.stampcard .sc-note { margin: 0; font-size: 12.5px; font-weight: 700; opacity: .92; }
 .stamp-add { width: 100%; padding: 14px 20px; }
 .stamp-rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink2); }
 .rewards { display: grid; gap: 8px; }
@@ -712,12 +713,13 @@ html.modal-open { overflow: hidden; }
     <button class="more" id="fmore" type="button" hidden>더 보기</button>
   </section>
 
-  <!-- 스탬프: 가맹점 영수증 인증 → 적립 → 도청 보상 (앱 '스탬프' 탭과 같은 기록을 같이 씀) -->
+  <!-- 스탬프: 가맹점 영수증 인증 → 적립 → 도청 보상(시범 운영 제안) (앱 '스탬프' 탭과 같은 기록을 같이 씀) -->
   <section class="sec wrap" id="stampSec" aria-labelledby="stampTitle">
     <div class="sec-head">
       <div>
         <h2 id="stampTitle">도민증 <span class="accent">스탬프</span> 모으기</h2>
-        <p>가맹점에서 도민증 혜택을 받고 영수증을 찍어 인증하면 스탬프가 쌓여요. 정해진 개수를 모으면 전북특별자치도청에서 보상을 지급해요.</p>
+        <!-- 시범 운영이 정해지면(STAMP.proposal: false) 이 문장도 고쳐 주세요 -->
+        <p>가맹점에서 도민증 혜택을 받고 영수증을 찍어 인증하면 스탬프가 쌓여요. 정해진 개수를 모으면 전북특별자치도청이 보상을 주는 ‘도민증 스탬프 투어’를 서포터즈가 제안하고 있어요. 시범 운영 전이라 지금은 보상을 받을 수 없고, 스탬프는 미리 모아 볼 수 있어요.</p>
       </div>
     </div>
     <div class="stamp-grid">
@@ -1493,12 +1495,14 @@ html.modal-open { overflow: hidden; }
   // ══════════════════════════════════════════════════════════
   // 스탬프 — 가맹점에서 도민증 혜택을 받고 영수증 사진으로 인증하면 1개 (앱과 같은 내용)
   // ══════════════════════════════════════════════════════════
-  // ★ 보상은 전북특별자치도청이 지급해요. 품목(item)·받는 곳(where)은 도청과 확정되면 채워 주세요.
+  // ★ 지금은 서포터즈의 '시범 운영 제안'이에요 (proposal: true). 화면에 '제안 단계라 아직 받을 수 없어요' 로 나와요.
+  //   도청과 시범 운영이 정해지면 proposal 을 false 로 바꾸고, 품목(item)·받는 곳(where)을 채워 주세요.
   //   비어 있으면 화면에 '확정되면 안내' 로 나와요. 확정되지 않은 품목은 적지 마세요.
   //   앱(전북ON-축제앱 index.html)의 STAMP 도 같이 고쳐 주세요.
   // 서버가 없어서 인증은 이 기기 안에서만 이뤄지고, 보상은 도청 담당자가 화면을 보고 확인해요.
   // 앱과 이 누리집은 주소(jmin-22-d.github.io)가 같아서, 같은 브라우저에서 열면 스탬프 기록을 같이 써요.
   const STAMP = {
+    proposal: true,   // 시범 운영 제안 단계 (도청과 정해지면 false)
     provider: '전북특별자치도청',
     goals: [
       { n: 3, reward: '1단계 보상', item: '' },
@@ -1509,6 +1513,8 @@ html.modal-open { overflow: hidden; }
   };
   const rewardName = (g) => (g.item ? `${g.reward} · ${g.item}` : g.reward);
   const whereText = STAMP.where || '받는 곳이 정해지면 안내되는 곳';
+  const P = STAMP.proposal;
+  const payTag = P ? '도청 지급 제안' : '도청 지급';
   const STAMP_KEY = 'jbon-stamps';
   const mById = Object.fromEntries(M.map((m) => [m.id, m]));
   const maxGoal = Math.max(...STAMP.goals.map((g) => g.n));
@@ -1521,13 +1527,15 @@ html.modal-open { overflow: hidden; }
     const n = SD.list.length;
     const isGoal = (k) => STAMP.goals.some((g) => g.n === k);
     const next = STAMP.goals.find((g) => n < g.n);
-    $('#stampCard').innerHTML = `<div class="top"><b>스탬프 ${n}개</b><span>${next ? `${next.n - n}개 더 모으면 ${esc(rewardName(next))} (도청 지급)` : '모든 보상을 모았어요!'}</span></div>
-      <div class="slots">${Array.from({ length: Math.max(maxGoal, n) }, (_, i) => `<span class="slot${i < n ? ' on' : ''}${isGoal(i + 1) ? ' goal' : ''}">${i < n ? '✓' : isGoal(i + 1) ? '🎁' : i + 1}</span>`).join('')}</div>`;
-    $('#rewardList').innerHTML = `<p class="rw-note">🏛️ 보상은 <b>${esc(STAMP.provider)}</b>에서 지급해요.${STAMP.goals.some((g) => !g.item) || !STAMP.where ? ' 품목과 받는 곳은 확정되면 안내돼요.' : ''}</p>` + STAMP.goals.map((g, gi) => {
+    $('#stampCard').innerHTML = `<div class="top"><b>스탬프 ${n}개</b><span>${next ? `${next.n - n}개 더 모으면 ${esc(rewardName(next))} (${payTag})` : '모든 보상을 모았어요!'}</span></div>
+      <div class="slots">${Array.from({ length: Math.max(maxGoal, n) }, (_, i) => `<span class="slot${i < n ? ' on' : ''}${isGoal(i + 1) ? ' goal' : ''}">${i < n ? '✓' : isGoal(i + 1) ? '🎁' : i + 1}</span>`).join('')}</div>${P ? '<p class="sc-note">🧪 시범 운영 제안 · 보상은 아직 받을 수 없어요</p>' : ''}`;
+    $('#rewardList').innerHTML = (P
+      ? `<p class="rw-note">🧪 <b>시범 운영 제안</b>이에요. 스탬프를 모으면 <b>${esc(STAMP.provider)}</b>이 보상을 주는 방식을 제안했어요. 아직 정해지지 않아 지금은 보상을 받을 수 없고, 스탬프는 미리 모아 볼 수 있어요.</p>`
+      : `<p class="rw-note">🏛️ 보상은 <b>${esc(STAMP.provider)}</b>에서 지급해요.${STAMP.goals.some((g) => !g.item) || !STAMP.where ? ' 품목과 받는 곳은 확정되면 안내돼요.' : ''}</p>`) + STAMP.goals.map((g, gi) => {
       const done = SD.claimed.includes(g.n), ready = !done && n >= g.n;
       return `<div class="rw${ready ? ' ready' : done ? ' done' : ''}"><span class="n">${g.n}</span>
-        <div class="t"><b>${esc(rewardName(g))}</b><span>${done ? '받았어요' : ready ? '지금 받을 수 있어요' : `${g.n - n}개 남았어요`} · 도청 지급</span></div>
-        ${ready ? `<button class="btn btn-primary" type="button" data-claim="${gi}">보상 받기</button>` : ''}</div>`;
+        <div class="t"><b>${esc(rewardName(g))}</b><span>${done ? '받았어요 · 도청 지급' : ready ? (P ? '다 모았어요 · 제안 단계라 아직 받을 수 없어요' : '지금 받을 수 있어요 · 도청 지급') : `${g.n - n}개 남았어요 · ${payTag}`}</span></div>
+        ${ready ? `<button class="btn ${P ? 'btn-ghost' : 'btn-primary'}" type="button" data-claim="${gi}">${P ? '보상 화면 미리 보기' : '보상 받기'}</button>` : ''}</div>`;
     }).join('');
     $('#stampCount').textContent = n ? `${n}개` : '';
     $('#stampList').innerHTML = SD.list.map((s, i) => [s, i]).reverse().map(([s, i]) => `<button class="stamp-item" type="button" data-si="${i}">
@@ -1537,7 +1545,8 @@ html.modal-open { overflow: hidden; }
   $('#stampRules').innerHTML = [
     '가맹점에서 결제 전에 전북사랑도민증을 보여 주고 혜택을 받아요.',
     '영수증을 찍어 올리면 스탬프 1개. 같은 가게는 하루에 1개까지예요.',
-    `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}에서 보상을 지급해요. ${STAMP.where ? `${STAMP.where}에서` : '받는 곳이 정해지면 그곳에서'} '보상 받기' 화면을 도청 담당자에게 보여 주세요.`,
+    P ? `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}이 보상을 주는 ‘도민증 스탬프 투어’를 서포터즈가 제안했어요. 시범 운영이 정해지기 전이라 지금은 보상을 받을 수 없어요.`
+      : `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}에서 보상을 지급해요. ${STAMP.where ? `${STAMP.where}에서` : '받는 곳이 정해지면 그곳에서'} '보상 받기' 화면을 도청 담당자에게 보여 주세요.`,
     '영수증 사진은 이 기기에만 저장되고 어디로도 보내지 않아요. 카드 번호 같은 정보는 가리고 찍어도 돼요.',
     '휴대폰으로 모으면 들고 다니며 보여 주기 좋아요. 같은 휴대폰·같은 브라우저라면 전북ON 앱과 기록이 이어져요.',
   ].map((t) => `<li>${esc(t)}</li>`).join('');
@@ -1641,16 +1650,19 @@ html.modal-open { overflow: hidden; }
   }
 
   // 보상 받기: 도청 담당자에게 보여 주는 화면. 담당자가 확인한 뒤 '지급 완료'를 눌러요.
+  //   제안 단계(P)에서는 '보상 화면 (예시)' 로만 보여 주고 지급 완료 단추는 없어요.
   function openReward(gi) {
     const g = STAMP.goals[gi];
-    rvBody.innerHTML = `${barHtml('<h2>보상 받기</h2>')}
+    rvBody.innerHTML = `${barHtml(`<h2>${P ? '보상 화면 (예시)' : '보상 받기'}</h2>`)}
       <div class="bigcount"><b>${SD.list.length}</b>도민증 스탬프</div>
-      <div class="step"><h3>🎁 ${esc(rewardName(g))}</h3><span class="small">${g.n}개 달성 · ${esc(STAMP.provider)} 지급<br>${esc(whereText)}에서 이 화면을 도청 담당자에게 보여 주세요</span></div>
+      ${P ? `<div class="step"><h3>🧪 아직 제안 단계예요</h3><span class="small">시범 운영이 정해지면 받는 곳에서 이 화면을 도청 담당자에게 보여 주고 보상을 받는 방식이에요. 지금은 실제로 받을 수 없어요.</span></div>` : ''}
+      <div class="step"><h3>🎁 ${esc(rewardName(g))}</h3><span class="small">${g.n}개 달성 · ${P ? '도청 지급 제안' : `${esc(STAMP.provider)} 지급<br>${esc(whereText)}에서 이 화면을 도청 담당자에게 보여 주세요`}</span></div>
       <div class="step"><h3>인증한 가게</h3><ul class="notes">${SD.list.map((s) => `<li>${esc(s.date.replace(/-/g, '.'))} · ${esc(s.name)}</li>`).join('')}</ul></div>
-      <button class="btn btn-primary" type="button" data-give>도청 담당자 확인 · 지급 완료</button>
-      <p class="small">도청 담당자가 확인한 뒤에 눌러 주세요. 같은 보상은 다시 받을 수 없어요.</p>`;
+      ${P ? '' : `<button class="btn btn-primary" type="button" data-give>도청 담당자 확인 · 지급 완료</button>
+      <p class="small">도청 담당자가 확인한 뒤에 눌러 주세요. 같은 보상은 다시 받을 수 없어요.</p>`}`;
     rvBody.querySelector('[data-close]').addEventListener('click', () => closeModal(rv));
-    rvBody.querySelector('[data-give]').addEventListener('click', () => {
+    const give = rvBody.querySelector('[data-give]');   // 제안 단계에서는 지급 완료 단추가 없어요
+    if (give) give.addEventListener('click', () => {
       if (!confirm(`'${rewardName(g)}' 지급을 완료할까요?`)) return;
       SD = sload();
       if (!SD.claimed.includes(g.n)) SD.claimed.push(g.n);
@@ -1678,7 +1690,7 @@ html.modal-open { overflow: hidden; }
     `<li><details><summary>축제 일정 출처 ${srcs.length}곳</summary>투어전북 축제 목록·한국관광공사 축제 정보·시군 누리집·언론 보도로 교차 확인했어요. ‘예정 일정’은 주최 측이 등록한 일정이에요. ${srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(', ')}</details></li>`,
     `<li><details><summary>사진 출처 ${F.filter((f) => f.photo).length}장 (위키미디어 공용)</summary>${F.filter((f) => f.photo).map((f) => `<a href="${esc(f.photo.page)}" target="_blank" rel="noopener">${esc(U.credit(f.photo, false))}</a>`).join(' / ')}. ‘참고 이미지’는 해당 축제 현장 사진이 아니에요.</details></li>`,
     `<li>지도: 통계청 행정구역 경계(2013, southkorea-maps) · 축제장·가맹점 좌표 © OpenStreetMap 기여자 · 축제장 주변 지도 카카오맵. 거리는 직선거리 대략값이에요.</li>`,
-    `<li>스탬프: 영수증 사진과 기록은 이 기기의 브라우저에만 저장돼요. 보상은 전북특별자치도청이 지급하며, 품목과 받는 곳은 확정되면 안내돼요.</li>`,
+    `<li>스탬프: 영수증 사진과 기록은 이 기기의 브라우저에만 저장돼요. ${STAMP.proposal ? '보상은 서포터즈가 전북특별자치도에 제안한 시범 운영안이라 아직 지급되지 않아요.' : '보상은 전북특별자치도청이 지급하며, 품목과 받는 곳은 확정되면 안내돼요.'}</li>`,
     `<li>이 지도는 서포터즈 홍보 활동으로 만든 비공식 안내물이에요. 축제·혜택 정보는 바뀔 수 있으니 공식 안내를 함께 확인해 주세요.</li>`,
   ].join('');
 
