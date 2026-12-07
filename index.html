@@ -1554,7 +1554,7 @@ html.modal-open { overflow: hidden; }
     $('#stampCard').innerHTML = `<div class="top"><b>스탬프 ${n}개</b><span>${next ? `${next.n - n}개 더 모으면 ${esc(rewardName(next))} (${payTag})` : '모든 보상을 모았어요!'}</span></div>
       <div class="slots">${Array.from({ length: Math.max(maxGoal, n) }, (_, i) => `<span class="slot${i < n ? ' on' : ''}${isGoal(i + 1) ? ' goal' : ''}">${i < n ? '✓' : isGoal(i + 1) ? '🎁' : i + 1}</span>`).join('')}</div>${P ? '<p class="sc-note">🧪 시범 운영 제안 · 보상은 아직 받을 수 없어요</p>' : ''}`;
     $('#rewardList').innerHTML = (P
-      ? `<p class="rw-note">🧪 <b>시범 운영 제안</b>이에요. 스탬프를 모으면 <b>${esc(STAMP.provider)}</b>이 보상을 주는 방식을 제안했어요. 아직 정해지지 않아 지금은 보상을 받을 수 없고, 스탬프는 미리 모아 볼 수 있어요.</p>`
+      ? `<p class="rw-note">🧪 <b>시범 운영 제안</b>이에요.</p>`
       : `<p class="rw-note">🏛️ 보상은 <b>${esc(STAMP.provider)}</b>에서 지급해요.${STAMP.goals.some((g) => !g.item) || !STAMP.where ? ' 품목과 받는 곳은 확정되면 안내돼요.' : ''}</p>`) + STAMP.goals.map((g, gi) => {
       const done = SD.claimed.includes(g.n), ready = !done && n >= g.n;
       return `<div class="rw${ready ? ' ready' : done ? ' done' : ''}"><span class="n">${g.n}</span>
