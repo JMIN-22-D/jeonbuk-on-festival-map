@@ -353,22 +353,28 @@ footer details[open] summary { margin-bottom: 4px; }
   .follow .btn { padding: 9px 14px; font-size: 14px; }
 }
 
-/* ── 위성 지도 (카카오맵 스카이뷰): 축제장 핀 + 분야 색 번호 · 옆(휴대폰은 아래) 목록 ── */
+/* ── 축제장 주변 지도 (카카오맵: 기본은 밝은 일반 지도, [위성]으로 전환): 축제장 핀 + 분야 색 번호 · 옆(휴대폰은 아래) 목록 ── */
 .ev-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); height: 640px; overflow: hidden; }
-.ev-mapbox { position: relative; min-height: 0; background: #1b2620; }
+.ev-mapbox { position: relative; min-height: 0; background: #E9EEEA; }
+.ev-mapbox.sky { background: #1b2620; }
 #evMap { position: absolute; inset: 0; }
-.ev-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 60px 24px 24px; text-align: center; color: #e8efeb; font-size: 14px; line-height: 1.7; background: linear-gradient(160deg, #1f3a31, #142520); }
+.ev-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 60px 24px 24px; text-align: center; color: var(--ink2); font-size: 14px; line-height: 1.7; background: var(--soft); }
 .ev-fallback[hidden] { display: none; }
-.ev-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: 12px 0 20px; background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); pointer-events: none; }
+.ev-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: 12px 0 20px; display: grid; gap: 8px; background: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); pointer-events: none; }
+.ev-mapbox.sky .ev-top { background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); }
 .ev-top .chips { pointer-events: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 12px 2px; }
 .ev-top .chips::-webkit-scrollbar { display: none; }
+.ev-bar { display: flex; justify-content: flex-end; padding: 0 12px; }
+.ev-type { pointer-events: auto; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .95); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); }
+.ev-type button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ink2); cursor: pointer; }
+.ev-type button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .ev-top .chip { flex: none; background: rgba(255, 255, 255, .94); border-color: transparent; color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); }
 .ev-top .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* 지도 위 표시 (카카오 CustomOverlay) */
 .ev-pin { display: grid; justify-items: center; }
 .ev-pin b { background: var(--live); color: #fff; font-size: 12.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .ev-pin::after { content: ""; width: 0; height: 0; border: 6px solid transparent; border-top-color: var(--live); }
-.ev-m { min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px; background: var(--tag, #FFE7A8); border: 2.5px solid #fff; color: #3A2A10; font: 800 11.5px/1 var(--f-body); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .15s ease; }
+.ev-m { min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px; background: var(--tag, #FFE7A8); border: 2.5px solid #fff; color: #3A2A10; font: 800 11.5px/1 var(--f-body); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, .2), 0 2px 6px rgba(0, 0, 0, .35); transition: transform .15s ease; }
 .ev-m:hover { transform: scale(1.15); }
 .ev-m.on { border-color: var(--live); transform: scale(1.3); }
 .ev-label { padding-bottom: 22px; }
@@ -591,7 +597,7 @@ html.modal-open { overflow: hidden; }
 <nav class="secnav" aria-label="바로가기">
   <div class="wrap secnav-in">
     <a href="#mapSec">축제 지도</a>
-    <a href="#eventSec">위성 지도</a>
+    <a href="#eventSec">주변 지도</a>
     <a href="#calendar">캘린더</a>
     <a href="#finder">가맹점 찾기</a>
     <a href="#stampSec">스탬프</a>
@@ -634,20 +640,21 @@ html.modal-open { overflow: hidden; }
     </div>
   </section>
 
-  <!-- 위성 지도: 카카오맵 스카이뷰 위에 축제장 + 주변 3km 가맹점 번호 (앱 '행사' 탭과 같은 내용) -->
+  <!-- 축제장 주변 지도: 카카오맵(일반·위성) 위에 축제장 + 주변 3km 가맹점 번호 (앱 '행사' 탭과 같은 내용) -->
   <section class="sec wrap" id="eventSec" aria-labelledby="evTitle">
     <div class="sec-head">
       <div>
-        <h2 id="evTitle">위성 지도로 보는 축제장 · 가맹점</h2>
-        <p>축제를 고르면 축제장 주변 3km 안의 도민증 가맹점이 분야 색 번호로 찍혀요. 번호를 누르면 가게 이름이, 이름표나 ‘상세’를 누르면 혜택·전화·길찾기가 나와요.</p>
+        <h2 id="evTitle">지도로 보는 축제장 주변 가맹점</h2>
+        <p>축제를 고르면 축제장 주변 3km 안의 도민증 가맹점이 분야 색 번호로 찍혀요. 번호를 누르면 가게 이름이, 이름표나 ‘상세’를 누르면 혜택·전화·길찾기가 나와요. 오른쪽 위 [위성]을 누르면 위성 사진으로 바뀌어요.</p>
       </div>
     </div>
     <div class="card ev-grid">
       <div class="ev-mapbox" id="evMapBox">
-        <div id="evMap" aria-label="축제장 위성 지도"></div>
+        <div id="evMap" aria-label="축제장 지도"></div>
         <div class="ev-fallback" id="evFallback" hidden></div>
         <div class="ev-top">
           <div class="chips" id="evChips" role="group" aria-label="축제 고르기"></div>
+          <div class="ev-bar"><div class="ev-type" id="evType" role="group" aria-label="지도 종류"><button type="button" data-t="map" aria-pressed="true">지도</button><button type="button" data-t="sky" aria-pressed="false">위성</button></div></div>
         </div>
       </div>
       <div class="ev-side">
@@ -801,7 +808,7 @@ html.modal-open { overflow: hidden; }
   </div>
 </footer>
 
-<!-- 가맹점 상세 (위성 지도 목록의 '상세') -->
+<!-- 가맹점 상세 (축제장 주변 지도 목록의 '상세') -->
 <div class="modal" id="mdetail" hidden role="dialog" aria-modal="true" aria-label="가맹점 상세">
   <div class="modal-in md" id="mdBody"></div>
 </div>
@@ -1118,7 +1125,7 @@ html.modal-open { overflow: hidden; }
         ${f.contact ? `<dt>문의</dt><dd><a href="tel:${f.contact.replace(/[^0-9]/g, '')}">${esc(f.contact)}</a></dd>` : ''}
       </dl>
       ${f.tentative ? '<div class="hint" style="margin-bottom:12px"><span aria-hidden="true">📌</span><span>아직 기사나 공식 발표 전이라, 주최 측이 한국관광공사에 등록한 일정이에요. 날짜가 바뀔 수 있으니 가기 전에 꼭 확인해 주세요.</span></div>' : ''}
-      <div class="fest-actions"><a class="btn btn-kakao" href="${esc(U.kakaoFest(f))}" target="_blank" rel="noopener">카카오맵으로 축제장 길찾기</a><button class="btn btn-ghost" type="button" data-evmap>🛰️ 위성 지도로 축제장·가맹점 보기</button></div>
+      <div class="fest-actions"><a class="btn btn-kakao" href="${esc(U.kakaoFest(f))}" target="_blank" rel="noopener">카카오맵으로 축제장 길찾기</a><button class="btn btn-ghost" type="button" data-evmap>🗺️ 지도로 축제장·가맹점 보기</button></div>
       <ul class="prog">${f.programs.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
       <div class="src">일정 출처 · ${[f.src, f.src2].filter(Boolean).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}<br>방문 전 공식 안내를 한 번 더 확인하세요</div>
       ${f.st.key === 'ended' ? `<div class="hint" style="margin-top:12px"><span aria-hidden="true">📅</span><span>올해 축제는 끝났어요. 그래도 ${esc(f.sigun)}의 도민증 할인가맹점은 언제든 이용할 수 있어요.</span></div>` : ''}
@@ -1224,7 +1231,7 @@ html.modal-open { overflow: hidden; }
   })();
 
   // ══════════════════════════════════════════════════════════
-  // 위성 지도 — 카카오맵 스카이뷰 위에 축제장 핀 + 분야 색 번호 (앱 '행사' 탭과 같은 내용)
+  // 축제장 주변 지도 — 카카오맵(기본은 밝은 일반 지도, [위성]을 누르면 스카이뷰) 위에 축제장 핀 + 분야 색 번호 (앱 '행사' 탭과 같은 내용)
   //   위: 축제 고르기 칩 / 지도: 축제장 핀 + 번호 / 옆(휴대폰은 아래): 분야 칩 + 목록
   //   번호를 누르면 이름 말풍선 + 목록에서 그 가게 표시, 말풍선이나 '상세'를 누르면 가맹점 상세 창
   // ══════════════════════════════════════════════════════════
@@ -1236,6 +1243,7 @@ html.modal-open { overflow: hidden; }
   const evBox = $('#evMapBox'), evListEl = $('#evList');
   let evId = null, evCat = '', evCur = [], evSel = null, evSeen = false;
   let kmap = null, kmapState = 'idle', evMarks = [], evVenue = null, evLabel = null;
+  let evSky = (() => { try { return localStorage.getItem('jbon-maptype') === 'sky'; } catch (e) { return false; } })();
   const catOf = (m) => U.CATS[m.cat] || U.CATS.shop;
   const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 
@@ -1255,7 +1263,7 @@ html.modal-open { overflow: hidden; }
     evListEl.scrollTop = 0;
     drawEvMap();
   }
-  // 축제 패널의 '위성 지도로 보기' · 주소 #event=… 에서 불러요
+  // 축제 패널의 '지도로 보기' · 주소 #event=… 에서 불러요
   function showEvent(id) {
     if (evId !== id) selectEvent(id);
     $('#eventSec').scrollIntoView({ behavior: 'smooth' });
@@ -1313,7 +1321,7 @@ html.modal-open { overflow: hidden; }
     if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectMerchant(+r.dataset.i, true); }
   });
 
-  // ── 카카오 지도 (위성 지도 칸이 화면 가까이 오면 그때 불러와요) ──
+  // ── 카카오 지도 (지도 칸이 화면 가까이 오면 그때 불러와요) ──
   function loadKakao() {
     kmapState = 'loading';
     const s = document.createElement('script');
@@ -1327,7 +1335,7 @@ html.modal-open { overflow: hidden; }
     kmapState = 'failed';
     const fb = $('#evFallback');
     fb.hidden = false;
-    fb.innerHTML = '위성 지도를 불러오지 못했어요.<br>인터넷 연결을 확인하거나, 목록에서 가게를 골라 보세요.';
+    fb.innerHTML = '지도를 불러오지 못했어요.<br>인터넷 연결을 확인하거나, 목록에서 가게를 골라 보세요.';
   }
   function drawEvMap() {
     if (!evSeen || evId == null) return;
@@ -1336,7 +1344,7 @@ html.modal-open { overflow: hidden; }
     const f = byId[evId], km = kakao.maps;
     const center = new km.LatLng(f.lat, f.lng);
     if (!kmap) {
-      kmap = new km.Map($('#evMap'), { center, level: 4, mapTypeId: km.MapTypeId.HYBRID });
+      kmap = new km.Map($('#evMap'), { center, level: 4, mapTypeId: evSky ? km.MapTypeId.HYBRID : km.MapTypeId.ROADMAP });
       kmap.addControl(new km.ZoomControl(), km.ControlPosition.RIGHT);
       km.event.addListener(kmap, 'click', () => selectMerchant(null));
       // PC: 페이지를 굴리다 지도가 확대·축소되지 않게, 지도를 한 번 누른 뒤에만 휠로 확대해요
@@ -1373,11 +1381,20 @@ html.modal-open { overflow: hidden; }
       bounds.extend(p);
       n++;
     });
-    // 위쪽 축제 칩·오른쪽 확대 단추에 가리지 않게 여백을 두고 맞춰요
-    if (n) { kmap.setBounds(bounds, 80, 60, 40, 40); if (kmap.getLevel() < 3) kmap.setLevel(3); }
+    // 위쪽 축제 칩·지도 종류 단추·오른쪽 확대 단추에 가리지 않게 여백을 두고 맞춰요
+    if (n) { kmap.setBounds(bounds, 130, 60, 40, 40); if (kmap.getLevel() < 3) kmap.setLevel(3); }
     else { kmap.setLevel(4); kmap.setCenter(center); }
     filterMarks();
   }
+  // 지도 종류: 위성은 눈이 피로할 수 있어서 기본은 일반 지도. 고른 것은 이 기기에 기억해요 (앱과 같이 씀)
+  function setMapType(sky) {
+    evSky = sky;
+    try { localStorage.setItem('jbon-maptype', sky ? 'sky' : 'map'); } catch (e) { /* 저장 못 해도 지금 화면엔 적용 */ }
+    $('#evType').querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.t === 'sky') === sky)));
+    evBox.classList.toggle('sky', sky);
+    if (kmap) kmap.setMapTypeId(sky ? kakao.maps.MapTypeId.HYBRID : kakao.maps.MapTypeId.ROADMAP);
+  }
+  $('#evType').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) setMapType(b.dataset.t === 'sky'); });
   function filterMarks() {
     evMarks.forEach((o) => o.setMap(!evCat || o._cat === evCat ? kmap : null));
   }
@@ -1416,7 +1433,7 @@ html.modal-open { overflow: hidden; }
       if (r.top < 0 || r.bottom > innerHeight) window.scrollTo({ top: scrollY + r.top - 64, behavior: 'smooth' });
     }
   }
-  // 위성 지도 칸이 화면 가까이 오면 카카오 지도를 불러와요 (처음부터 불러오면 첫 화면이 느려져요)
+  // 지도 칸이 화면 가까이 오면 카카오 지도를 불러와요 (처음부터 불러오면 첫 화면이 느려져요)
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
@@ -1540,7 +1557,7 @@ html.modal-open { overflow: hidden; }
   }
   function pickList() {
     const q = sf.q.trim().toLowerCase();
-    // 검색어가 없으면 위성 지도에서 보고 있는 축제 근처 가게부터 보여 줘요
+    // 검색어가 없으면 주변 지도에서 보고 있는 축제 근처 가게부터 보여 줘요
     // 이름에 검색어가 들어간 가게를 혜택·주소로만 걸린 가게보다 앞에
     const base = q ? M.filter((m, i) => sIdx[i].includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : evCur.map((x) => x.m);
     return base.filter((m) => !m.closed).slice(0, 8);
@@ -1649,6 +1666,7 @@ html.modal-open { overflow: hidden; }
     else if (!mdet.hidden) closeModal(mdet);
   });
   renderStamps();
+  setMapType(evSky);
   selectEvent((evFests()[0] || F[0]).id);
 
   // ── 푸터 ──
@@ -1659,12 +1677,12 @@ html.modal-open { overflow: hidden; }
     `<li>할인가맹점·도민증 안내: <a href="${C.merchantUrl}" target="_blank" rel="noopener">전북사랑도민 누리집 할인가맹점 현황</a> · <a href="${C.benefitUrl}" target="_blank" rel="noopener">기본혜택 소개</a> · <a href="${C.guideUrl}" target="_blank" rel="noopener">신청절차 안내</a> · <a href="${C.faqUrl}" target="_blank" rel="noopener">자주하는 질문</a></li>`,
     `<li><details><summary>축제 일정 출처 ${srcs.length}곳</summary>투어전북 축제 목록·한국관광공사 축제 정보·시군 누리집·언론 보도로 교차 확인했어요. ‘예정 일정’은 주최 측이 등록한 일정이에요. ${srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(', ')}</details></li>`,
     `<li><details><summary>사진 출처 ${F.filter((f) => f.photo).length}장 (위키미디어 공용)</summary>${F.filter((f) => f.photo).map((f) => `<a href="${esc(f.photo.page)}" target="_blank" rel="noopener">${esc(U.credit(f.photo, false))}</a>`).join(' / ')}. ‘참고 이미지’는 해당 축제 현장 사진이 아니에요.</details></li>`,
-    `<li>지도: 통계청 행정구역 경계(2013, southkorea-maps) · 축제장·가맹점 좌표 © OpenStreetMap 기여자 · 위성 지도 카카오맵 스카이뷰. 거리는 직선거리 대략값이에요.</li>`,
+    `<li>지도: 통계청 행정구역 경계(2013, southkorea-maps) · 축제장·가맹점 좌표 © OpenStreetMap 기여자 · 축제장 주변 지도 카카오맵. 거리는 직선거리 대략값이에요.</li>`,
     `<li>스탬프: 영수증 사진과 기록은 이 기기의 브라우저에만 저장돼요. 보상은 전북특별자치도청이 지급하며, 품목과 받는 곳은 확정되면 안내돼요.</li>`,
     `<li>이 지도는 서포터즈 홍보 활동으로 만든 비공식 안내물이에요. 축제·혜택 정보는 바뀔 수 있으니 공식 안내를 함께 확인해 주세요.</li>`,
   ].join('');
 
-  // 주소의 #fest=imsil, #sigun=전주시, #event=imsil(위성 지도) 로 바로 열기 (QR 공유용)
+  // 주소의 #fest=imsil, #sigun=전주시, #event=imsil(주변 지도) 로 바로 열기 (QR 공유용)
   const h = decodeURIComponent(location.hash.slice(1)).split('=');
   if (h[0] === 'fest' && byId[h[1]]) select({ type: 'fest', id: h[1] }, false);
   else if (h[0] === 'sigun' && G.sigun[h[1]]) select({ type: 'sigun', id: h[1] }, false);
