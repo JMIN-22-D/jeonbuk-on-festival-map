@@ -454,6 +454,11 @@ html.modal-open { overflow: hidden; }
 .slot.on { border: 0; background: #fff; color: var(--accent-ink); font-size: 20px; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
 .slot.goal:not(.on) { border-color: #FFE58F; color: #FFE58F; }
 .stampcard .sc-note { margin: 0; font-size: 12.5px; font-weight: 700; opacity: .92; }
+/* 시연 모드 (?demo=1) 안내 줄 */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 16px; background: #FFF4D6; color: #7A5200; font-size: 13px; font-weight: 700; }
+.demo-bar[hidden] { display: none; }
+.demo-bar span { flex: 1 1 100%; }
+.demo-bar button { border: 0; border-radius: 999px; padding: 6px 12px; background: #fff; color: #7A5200; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .stamp-add { width: 100%; padding: 14px 20px; }
 .stamp-rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink2); }
 .rewards { display: grid; gap: 8px; }
@@ -724,7 +729,8 @@ html.modal-open { overflow: hidden; }
     </div>
     <div class="stamp-grid">
       <div class="stamp-col">
-        <div class="stampcard" id="stampCard"></div>
+        <div class="demo-bar" id="demoBar" hidden></div>
+          <div class="stampcard" id="stampCard"></div>
         <button class="btn btn-primary stamp-add" type="button" id="stampAdd">🧾 영수증으로 스탬프 받기</button>
         <div class="card box">
           <h3>이렇게 모아요</h3>
@@ -1515,7 +1521,9 @@ html.modal-open { overflow: hidden; }
   const whereText = STAMP.where || '받는 곳이 정해지면 안내되는 곳';
   const P = STAMP.proposal;
   const payTag = P ? '도청 지급 제안' : '도청 지급';
-  const STAMP_KEY = 'jbon-stamps';
+  // 시연 모드(?demo=1): 발표·시연용. 예시 영수증을 쓸 수 있고, 기록은 진짜 스탬프와 따로 저장해요
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  const STAMP_KEY = DEMO ? 'jbon-stamps-demo' : 'jbon-stamps';
   const mById = Object.fromEntries(M.map((m) => [m.id, m]));
   const maxGoal = Math.max(...STAMP.goals.map((g) => g.n));
   const sload = () => { try { const d = JSON.parse(localStorage.getItem(STAMP_KEY)); if (d && Array.isArray(d.list)) return { list: d.list, claimed: d.claimed || [] }; } catch (e) { /* 저장소를 못 쓰는 브라우저 */ } return { list: [], claimed: [] }; };
@@ -1551,6 +1559,73 @@ html.modal-open { overflow: hidden; }
     '휴대폰으로 모으면 들고 다니며 보여 주기 좋아요. 같은 휴대폰·같은 브라우저라면 전북ON 앱과 기록이 이어져요.',
   ].map((t) => `<li>${esc(t)}</li>`).join('');
   $('#stampAdd').addEventListener('click', () => openStampFlow(null));
+
+  // ── 시연 모드 (?demo=1) ── 발표·시연용 '예시 영수증' 과 예시 스탬프 채우기
+  //   예시 영수증에는 '시연용 예시 영수증' 도장을 찍어 진짜로 오해하지 않게 해요.
+  function sampleReceipt(m) {
+    const W = 520, H = 660, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d'), FONT = '"Pretendard Variable", Pretendard, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    const font = (w, px) => { g.font = `${w} ${px}px ${FONT}`; };
+    const fit = (t, max) => { let s = String(t); if (g.measureText(s).width <= max) return s; while (s.length > 1 && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
+    const won = (n) => `${n.toLocaleString('ko-KR')}원`;
+    // 종이 (위아래 톱니 모양)
+    const L = 24, R = W - 24, T = 18, B = H - 18, z = 12;
+    g.fillStyle = '#E9E5DC'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#FFFEFA'; g.beginPath(); g.moveTo(L, T);
+    for (let x = L; x < R; x += z * 2) { g.lineTo(x + z, T + z); g.lineTo(Math.min(x + z * 2, R), T); }
+    g.lineTo(R, B);
+    for (let x = R; x > L; x -= z * 2) { g.lineTo(x - z, B - z); g.lineTo(Math.max(x - z * 2, L), B); }
+    g.closePath(); g.fill();
+    const now = new Date(), pad = (n) => String(n).padStart(2, '0');
+    const items = ({ food: [['대표 메뉴', 2, 9000], ['공깃밥', 1, 1000]], cafe: [['아메리카노', 2, 4500], ['조각 케이크', 1, 6000]], culture: [['체험 프로그램', 2, 15000]], stay: [['객실 1박', 1, 80000]], leisure: [['이용권', 2, 12000]], medical: [['진료비', 1, 20000]], rest: [['간식', 2, 5000]] })[m.cat] || [['상품', 1, 25000]];
+    const sum = items.reduce((s, [, q, p]) => s + q * p, 0);
+    const pm = m.benefit.join(' ').match(/(\d+(?:\.\d+)?)\s*%/);
+    const off = pm ? Math.round((sum * parseFloat(pm[1])) / 1000) * 10 : 0;
+    let y = 78;
+    const line = () => { g.strokeStyle = '#B9B4A8'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(L + 26, y); g.lineTo(R - 26, y); g.stroke(); g.setLineDash([]); y += 30; };
+    const row = (a, b, w = 400, px = 17, color = '#2A2A2A') => { font(w, px); g.fillStyle = color; g.textAlign = 'left'; g.fillText(fit(a, 290), L + 30, y); g.textAlign = 'right'; g.fillText(b, R - 30, y); y += px + 15; };
+    g.fillStyle = '#2A2A2A'; g.textAlign = 'center';
+    font(800, 30); g.fillText('영 수 증', W / 2, y); y += 46;
+    font(700, 21); g.fillText(fit(m.name, R - L - 60), W / 2, y); y += 28;
+    font(400, 14); g.fillStyle = '#666';
+    if (m.addr) { g.fillText(fit(m.addr, R - L - 60), W / 2, y); y += 22; }
+    if (m.phone) { g.fillText(`TEL ${m.phone}`, W / 2, y); y += 22; }
+    g.fillText(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`, W / 2, y); y += 22;
+    line();
+    for (const [n, q, p] of items) row(`${n} × ${q}`, won(q * p));
+    line();
+    row('합계', won(sum));
+    if (off) row(`전북사랑도민증 할인 (${pm[1]}%)`, `-${won(off)}`, 700, 17, '#0A7F65');
+    else row('전북사랑도민증 혜택', '적용 ✓', 700, 17, '#0A7F65');
+    line();
+    row('결제 금액', won(sum - off), 800, 24);
+    row('카드 결제', '****-****-****-1234', 400, 15, '#666');
+    g.textAlign = 'center'; font(400, 15); g.fillStyle = '#666'; g.fillText('이용해 주셔서 감사합니다', W / 2, y + 8);
+    g.save(); g.translate(W / 2, H - 80); g.rotate(-0.07);
+    g.strokeStyle = 'rgba(214, 48, 49, .85)'; g.lineWidth = 3; g.strokeRect(-150, -30, 300, 54);
+    font(800, 24); g.fillStyle = 'rgba(214, 48, 49, .9)'; g.fillText('시연용 예시 영수증', 0, 6);
+    g.restore();
+    return c.toDataURL('image/jpeg', 0.75);
+  }
+  if (DEMO) {
+    const bar = $('#demoBar');
+    bar.hidden = false;
+    bar.innerHTML = '<span>🎬 시연 모드 · 예시 영수증을 쓸 수 있고, 기록은 진짜 스탬프와 따로 저장돼요.</span><button type="button" data-demo-fill>예시 스탬프 2개 채우기</button><button type="button" data-demo-reset>시연 기록 지우기</button>';
+    bar.addEventListener('click', (e) => {
+      if (e.target.closest('[data-demo-fill]')) {
+        // 지금 보고 있는 축제 근처 가게부터, 오늘 아직 안 받은 가게 2곳
+        const today = dkey(new Date()), seen = new Set();
+        const near = evCur.length ? evCur : evItems(evFests()[0] || F[0]);
+        const pool = [...near.map((x) => x.m), ...M].filter((m) => !m.closed && !seen.has(m.id) && seen.add(m.id) && !SD.list.some((s) => s.mid === m.id && s.date === today));
+        pool.slice(0, 2).forEach((m) => SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: sampleReceipt(m) }));
+        ssave(); renderStamps();
+      } else if (e.target.closest('[data-demo-reset]')) {
+        if (!confirm('시연 기록을 모두 지울까요? (진짜 스탬프는 그대로예요)')) return;
+        SD = { list: [], claimed: [] }; ssave(); renderStamps();
+      }
+    });
+  }
   $('#rewardList').addEventListener('click', (e) => { const b = e.target.closest('[data-claim]'); if (b) openReward(+b.dataset.claim); });
   $('#stampList').addEventListener('click', (e) => { const b = e.target.closest('[data-si]'); if (b) openStampView(+b.dataset.si); });
   // 다른 탭(앱 등)에서 스탬프를 받으면 여기에도 바로 반영
@@ -1583,6 +1658,7 @@ html.modal-open { overflow: hidden; }
       <div class="step"><h3>② 영수증 사진<small>카드 번호는 가려도 돼요</small></h3>
         <label class="photo" for="sfFile">${sf.photo ? `<img src="${sf.photo}" alt="올린 영수증">` : '📷 눌러서 영수증 찍기 · 사진 고르기'}</label>
         <input id="sfFile" type="file" accept="image/*" capture="environment" hidden>
+        ${DEMO ? '<button class="btn btn-ghost" type="button" data-sample>🧾 예시 영수증 쓰기 (시연용)</button>' : ''}
       </div>
       <div class="err" id="sfErr" role="alert"></div>
       <button class="btn btn-primary" type="button" data-save>스탬프 받기</button>
@@ -1594,6 +1670,10 @@ html.modal-open { overflow: hidden; }
   sfBody.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) { closeModal(flow); return; }
     if (e.target.closest('[data-change]')) { sf.mid = null; drawFlow(); return; }
+    if (e.target.closest('[data-sample]')) {
+      if (sf.mid == null) { sfBody.querySelector('#sfErr').textContent = '혜택 받은 가게를 먼저 골라 주세요.'; return; }
+      sf.photo = sampleReceipt(mById[sf.mid]); drawFlow(); return;
+    }
     const p = e.target.closest('[data-mid]');
     if (p) { sf.mid = +p.dataset.mid; drawFlow(); return; }
     if (e.target.closest('[data-save]')) saveStamp();
