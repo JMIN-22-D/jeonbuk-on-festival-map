@@ -353,6 +353,159 @@ footer details[open] summary { margin-bottom: 4px; }
   .follow .btn { padding: 9px 14px; font-size: 14px; }
 }
 
+/* ── 위성 지도 (카카오맵 스카이뷰): 축제장 핀 + 분야 색 번호 · 옆(휴대폰은 아래) 목록 ── */
+.ev-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); height: 640px; overflow: hidden; }
+.ev-mapbox { position: relative; min-height: 0; background: #1b2620; }
+#evMap { position: absolute; inset: 0; }
+.ev-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 60px 24px 24px; text-align: center; color: #e8efeb; font-size: 14px; line-height: 1.7; background: linear-gradient(160deg, #1f3a31, #142520); }
+.ev-fallback[hidden] { display: none; }
+.ev-top { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: 12px 0 20px; background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); pointer-events: none; }
+.ev-top .chips { pointer-events: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 0 12px 2px; }
+.ev-top .chips::-webkit-scrollbar { display: none; }
+.ev-top .chip { flex: none; background: rgba(255, 255, 255, .94); border-color: transparent; color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .22); }
+.ev-top .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+/* 지도 위 표시 (카카오 CustomOverlay) */
+.ev-pin { display: grid; justify-items: center; }
+.ev-pin b { background: var(--live); color: #fff; font-size: 12.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.ev-pin::after { content: ""; width: 0; height: 0; border: 6px solid transparent; border-top-color: var(--live); }
+.ev-m { min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px; background: var(--tag, #FFE7A8); border: 2.5px solid #fff; color: #3A2A10; font: 800 11.5px/1 var(--f-body); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .15s ease; }
+.ev-m:hover { transform: scale(1.15); }
+.ev-m.on { border-color: var(--live); transform: scale(1.3); }
+.ev-label { padding-bottom: 22px; }
+.ev-label .bub { position: relative; display: grid; max-width: 230px; padding: 6px 12px; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: pointer; line-height: 1.45; }
+.ev-label .bub::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 11px; height: 11px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+.ev-label b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-label span { font-size: 12px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-label em { font-style: normal; font-size: 11px; color: var(--ink3); }
+/* 목록 */
+.ev-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
+.ev-head { flex: none; display: grid; gap: 2px; padding: 18px 18px 8px; }
+.eh-t { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eh-t b { font-size: 19px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; margin-right: 2px; }
+.eh-m { font-size: 13px; color: var(--ink2); }
+.eh-c { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.eh-a { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.eh-a > * { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.eh-a > *:hover { background: var(--soft); }
+.eh-a a { background: #FEE500; border-color: transparent; color: #191919; }
+.eh-a a:hover { background: #F2D900; }
+.ev-cats { flex: none; margin: 0; padding: 4px 18px 12px; border-bottom: 1px solid var(--line); }
+.chip .dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--tag); box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); vertical-align: 0; }
+.ev-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 10px 12px; }
+.ev-list .empty { margin: 8px; }
+.ev-list .empty button { border: 0; background: none; padding: 0; color: var(--accent-ink); font-weight: 700; text-decoration: underline; cursor: pointer; }
+.evrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 8px; border-radius: 12px; cursor: pointer; }
+.evrow + .evrow { border-top: 1px solid var(--soft); }
+.evrow:hover { background: var(--soft); }
+.evrow.on { background: var(--accent-soft); }
+.evrow .n { width: 28px; height: 28px; border-radius: 50%; background: var(--tag); color: #3A2A10; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; }
+.evrow .n.nopos { background: var(--soft); color: var(--ink3); }
+.evrow .t { min-width: 0; display: grid; }
+.evrow .t b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evrow .t span { font-size: 12.5px; font-weight: 700; color: var(--accent-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evrow .r { display: grid; justify-items: end; gap: 3px; }
+.evrow .r small { font-size: 11.5px; color: var(--ink3); white-space: nowrap; }
+.dbtn { border: 0; padding: 5px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+.dbtn:hover { background: var(--accent-ink); }
+.fest-actions .btn { padding: 10px 16px; font-size: 14.5px; }
+
+/* ── 창 (가맹점 상세 · 스탬프 받기 · 보상 받기) ── */
+html.modal-open { overflow: hidden; }
+.modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(25, 31, 40, .5); }
+.modal[hidden] { display: none; }
+#stampFlow { z-index: 110; }
+#rewardView { z-index: 120; }
+.modal-in { width: min(500px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; background: var(--soft); border-radius: 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); padding: 16px 18px 22px; display: grid; gap: 12px; align-content: start; }
+.sfbar { display: flex; align-items: center; gap: 10px; }
+.sfbar .x { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); box-shadow: 0 1px 3px rgba(25, 31, 40, .14); cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+.sfbar .x:hover { background: var(--line); }
+.sfbar .x svg { width: 20px; height: 20px; }
+.sfbar h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.md-name { margin: 2px 0 0; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -.03em; }
+.md-sub { margin: -8px 0 0; font-size: 13px; color: var(--ink3); }
+.md-card { display: grid; gap: 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.md-card h3 { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--ink3); }
+.md-ben { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 16px; font-weight: 800; color: var(--accent-ink); }
+.md-tip { margin: 0; font-size: 12.5px; color: var(--ink2); }
+.md-dl { margin: 0; display: grid; gap: 7px; }
+.md-dl div { display: grid; grid-template-columns: 40px 1fr; gap: 8px; font-size: 14px; }
+.md-dl dt { color: var(--ink3); font-weight: 700; }
+.md-dl dd { margin: 0; }
+.md-dl dd a { color: var(--accent-ink); font-weight: 800; }
+.md-note { white-space: pre-line; font-size: 13px; color: var(--ink2); background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+.md-acts { display: grid; gap: 8px; }
+.md-link { text-align: center; font-size: 13px; color: var(--ink2); }
+
+/* ── 스탬프 ── */
+.stamp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.stamp-col { display: grid; gap: 14px; min-width: 0; }
+.stampcard { background: linear-gradient(150deg, var(--accent), #0A6F58); color: #fff; border-radius: 18px; padding: 20px; box-shadow: var(--shadow); display: grid; gap: 14px; }
+.stampcard .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.stampcard .top b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.stampcard .top span { font-size: 13.5px; opacity: .92; }
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 56px)); justify-content: space-between; gap: 8px; }
+.slot { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .55); display: grid; place-items: center; font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, .75); }
+.slot.on { border: 0; background: #fff; color: var(--accent-ink); font-size: 20px; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
+.slot.goal:not(.on) { border-color: #FFE58F; color: #FFE58F; }
+.stamp-add { width: 100%; padding: 14px 20px; }
+.stamp-rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink2); }
+.rewards { display: grid; gap: 8px; }
+.rw-note { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; }
+.rw { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.rw.ready { border-color: var(--accent); }
+.rw .n { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 17px; font-weight: 800; color: var(--ink2); }
+.rw.ready .n { background: var(--accent); color: #fff; }
+.rw.done .n { color: var(--ink3); }
+.rw .t b { display: block; font-size: 14.5px; }
+.rw .t span { font-size: 12.5px; color: var(--ink3); }
+.rw .btn { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+.box-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 14px; }
+.box-h h3 { margin: 0; }
+.box-h span { font-size: 13px; color: var(--ink3); }
+.stamp-items { display: grid; gap: 8px; }
+.stamp-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px 8px 8px; text-align: left; cursor: pointer; }
+.stamp-item:hover { background: var(--soft); }
+.stamp-item img, .stamp-item .noimg { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--soft); display: grid; place-items: center; font-size: 22px; }
+.stamp-item b { display: block; font-size: 14.5px; }
+.stamp-item span span { font-size: 12.5px; color: var(--ink3); }
+/* 스탬프 받기·보상 창 */
+.sf .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+.sf .step h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.sf .step h3 small { color: var(--ink3); font-weight: 500; margin-left: 4px; font-size: 12.5px; }
+.sf input[type="search"] { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 15px; }
+.sf .pick { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.sf .pick button { display: grid; gap: 1px; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+.sf .pick button:hover { background: var(--soft); }
+.sf .pick button b { font-size: 14px; }
+.sf .pick button span { font-size: 12px; color: var(--ink3); }
+.sf .chosen { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+.sf .chosen button { border: 0; background: none; color: var(--ink2); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sf .photo { display: grid; place-items: center; min-height: 140px; border: 2px dashed var(--line); border-radius: 14px; background: var(--soft); cursor: pointer; color: var(--ink3); font-size: 14px; font-weight: 700; overflow: hidden; text-align: center; padding: 8px; }
+.sf .photo img { width: 100%; max-height: 260px; object-fit: contain; display: block; }
+.sf .err { color: var(--live); font-size: 13px; font-weight: 700; min-height: 18px; }
+.sf .small { margin: 0; font-size: 12.5px; color: var(--ink3); }
+.sf .bigcount { text-align: center; padding: 18px; border-radius: 18px; background: linear-gradient(150deg, var(--accent), #0A6F58); color: #fff; font-weight: 700; }
+.sf .bigcount b { display: block; font-size: 52px; font-weight: 800; line-height: 1.1; }
+.sf .receipt-big { width: 100%; border-radius: 12px; display: block; }
+.sf .notes { margin: 0; color: var(--ink2); font-size: 13px; }
+
+@media (max-width: 920px) {
+  .ev-grid { grid-template-columns: 1fr; height: auto; }
+  .ev-mapbox { height: min(60vh, 520px); min-height: 340px; }
+  .ev-side { border-left: 0; border-top: 1px solid var(--line); }
+  .ev-list { max-height: 420px; }
+  .stamp-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .ev-mapbox { height: 56vh; min-height: 320px; }
+  .ev-head { padding: 14px 14px 6px; }
+  .ev-cats { padding: 4px 14px 10px; }
+  .ev-list { padding: 4px 6px 10px; max-height: 60vh; }
+  .modal { padding: 0; place-items: end stretch; }
+  .modal-in { width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 22px 22px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .stampcard { padding: 16px; }
+}
+
 /* 대기화면: 처음 들어올 때 로고와 '눌러서 시작하기'를 보여 주고, 누르면 사라짐 (같은 탭에선 한 번만) */
 .splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; cursor: pointer; color: #fff;
   background: radial-gradient(120% 75% at 50% 32%, #18495C 0%, #0C2633 58%, #071821 100%); transition: opacity .45s ease, visibility .45s; }
@@ -438,8 +591,10 @@ footer details[open] summary { margin-bottom: 4px; }
 <nav class="secnav" aria-label="바로가기">
   <div class="wrap secnav-in">
     <a href="#mapSec">축제 지도</a>
+    <a href="#eventSec">위성 지도</a>
     <a href="#calendar">캘린더</a>
     <a href="#finder">가맹점 찾기</a>
+    <a href="#stampSec">스탬프</a>
     <a href="#howto" class="go">도민증 받기</a>
   </div>
 </nav>
@@ -476,6 +631,30 @@ footer details[open] summary { margin-bottom: 4px; }
         <div class="flist" id="flist"></div>
       </div>
       <aside class="card panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- 위성 지도: 카카오맵 스카이뷰 위에 축제장 + 주변 3km 가맹점 번호 (앱 '행사' 탭과 같은 내용) -->
+  <section class="sec wrap" id="eventSec" aria-labelledby="evTitle">
+    <div class="sec-head">
+      <div>
+        <h2 id="evTitle">위성 지도로 보는 축제장 · 가맹점</h2>
+        <p>축제를 고르면 축제장 주변 3km 안의 도민증 가맹점이 분야 색 번호로 찍혀요. 번호를 누르면 가게 이름이, 이름표나 ‘상세’를 누르면 혜택·전화·길찾기가 나와요.</p>
+      </div>
+    </div>
+    <div class="card ev-grid">
+      <div class="ev-mapbox" id="evMapBox">
+        <div id="evMap" aria-label="축제장 위성 지도"></div>
+        <div class="ev-fallback" id="evFallback" hidden></div>
+        <div class="ev-top">
+          <div class="chips" id="evChips" role="group" aria-label="축제 고르기"></div>
+        </div>
+      </div>
+      <div class="ev-side">
+        <div class="ev-head" id="evHead"></div>
+        <div class="chips ev-cats" id="evCats" role="group" aria-label="분야"></div>
+        <div class="ev-list" id="evList"></div>
+      </div>
     </div>
   </section>
 
@@ -524,6 +703,36 @@ footer details[open] summary { margin-bottom: 4px; }
     <div class="count" id="fcount"></div>
     <div class="fgrid" id="fgrid"></div>
     <button class="more" id="fmore" type="button" hidden>더 보기</button>
+  </section>
+
+  <!-- 스탬프: 가맹점 영수증 인증 → 적립 → 도청 보상 (앱 '스탬프' 탭과 같은 기록을 같이 씀) -->
+  <section class="sec wrap" id="stampSec" aria-labelledby="stampTitle">
+    <div class="sec-head">
+      <div>
+        <h2 id="stampTitle">도민증 <span class="accent">스탬프</span> 모으기</h2>
+        <p>가맹점에서 도민증 혜택을 받고 영수증을 찍어 인증하면 스탬프가 쌓여요. 정해진 개수를 모으면 전북특별자치도청에서 보상을 지급해요.</p>
+      </div>
+    </div>
+    <div class="stamp-grid">
+      <div class="stamp-col">
+        <div class="stampcard" id="stampCard"></div>
+        <button class="btn btn-primary stamp-add" type="button" id="stampAdd">🧾 영수증으로 스탬프 받기</button>
+        <div class="card box">
+          <h3>이렇게 모아요</h3>
+          <ul class="stamp-rules" id="stampRules"></ul>
+        </div>
+      </div>
+      <div class="stamp-col">
+        <div class="card box">
+          <h3>모으면 받는 보상</h3>
+          <div class="rewards" id="rewardList"></div>
+        </div>
+        <div class="card box">
+          <div class="box-h"><h3>내 스탬프</h3><span id="stampCount"></span></div>
+          <div class="stamp-items" id="stampList"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="sec wrap" id="howto" aria-labelledby="howTitle">
@@ -592,11 +801,25 @@ footer details[open] summary { margin-bottom: 4px; }
   </div>
 </footer>
 
-<script src="data/geo.js"></script>
-<script src="data/festivals.js"></script>
-<script src="data/merchants.js"></script>
-<script src="lib/qrcode.min.js"></script>
-<script src="lib/common.js"></script>
+<!-- 가맹점 상세 (위성 지도 목록의 '상세') -->
+<div class="modal" id="mdetail" hidden role="dialog" aria-modal="true" aria-label="가맹점 상세">
+  <div class="modal-in md" id="mdBody"></div>
+</div>
+<!-- 스탬프 받기 (가게 고르기 → 영수증 사진 → 받기) · 내 스탬프 한 장 보기 -->
+<div class="modal" id="stampFlow" hidden role="dialog" aria-modal="true" aria-label="스탬프 받기">
+  <div class="modal-in sf" id="sfBody"></div>
+</div>
+<!-- 보상 받기 (도청 담당자에게 보여 주는 화면) -->
+<div class="modal" id="rewardView" hidden role="dialog" aria-modal="true" aria-label="보상 받기">
+  <div class="modal-in sf" id="rvBody"></div>
+</div>
+
+<!-- ?v= 는 GitHub Pages 캐시(10분) 때문에 데이터가 바뀌어도 옛 파일이 뜨는 걸 막아요. 데이터를 고치면 날짜를 올려 주세요 -->
+<script src="data/geo.js?v=20261207"></script>
+<script src="data/festivals.js?v=20261207"></script>
+<script src="data/merchants.js?v=20261207"></script>
+<script src="lib/qrcode.min.js?v=20261207"></script>
+<script src="lib/common.js?v=20261207"></script>
 <script>
 (function () {
   const J = JBON, U = J.u, C = J.config, esc = U.esc;
@@ -895,7 +1118,7 @@ footer details[open] summary { margin-bottom: 4px; }
         ${f.contact ? `<dt>문의</dt><dd><a href="tel:${f.contact.replace(/[^0-9]/g, '')}">${esc(f.contact)}</a></dd>` : ''}
       </dl>
       ${f.tentative ? '<div class="hint" style="margin-bottom:12px"><span aria-hidden="true">📌</span><span>아직 기사나 공식 발표 전이라, 주최 측이 한국관광공사에 등록한 일정이에요. 날짜가 바뀔 수 있으니 가기 전에 꼭 확인해 주세요.</span></div>' : ''}
-      <div class="fest-actions"><a class="btn btn-kakao" href="${esc(U.kakaoFest(f))}" target="_blank" rel="noopener">카카오맵으로 축제장 길찾기</a></div>
+      <div class="fest-actions"><a class="btn btn-kakao" href="${esc(U.kakaoFest(f))}" target="_blank" rel="noopener">카카오맵으로 축제장 길찾기</a><button class="btn btn-ghost" type="button" data-evmap>🛰️ 위성 지도로 축제장·가맹점 보기</button></div>
       <ul class="prog">${f.programs.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
       <div class="src">일정 출처 · ${[f.src, f.src2].filter(Boolean).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}<br>방문 전 공식 안내를 한 번 더 확인하세요</div>
       ${f.st.key === 'ended' ? `<div class="hint" style="margin-top:12px"><span aria-hidden="true">📅</span><span>올해 축제는 끝났어요. 그래도 ${esc(f.sigun)}의 도민증 할인가맹점은 언제든 이용할 수 있어요.</span></div>` : ''}
@@ -904,6 +1127,7 @@ footer details[open] summary { margin-bottom: 4px; }
       <div id="nearList"></div>
       ${rest.length ? `<div class="near-head"><h4>${esc(f.sigun)}의 다른 가맹점</h4><span>${rest.length}곳</span></div><div id="restList"></div>` : ''}`;
     panel.querySelector('.back').onclick = () => select(null, false);
+    panel.querySelector('[data-evmap]').onclick = () => showEvent(f.id);
     listBlock(panel.querySelector('#nearList'), near, { getM: (x) => x.m, getD: (x) => x.label, page: 6, empty: `축제장 ${f.nearKm || C.nearKm}km 안에서 위치가 확인된 가맹점이 없어요. 아래 ${f.sigun} 목록을 확인해 주세요.` });
     if (rest.length) listBlock(panel.querySelector('#restList'), rest, { page: 4 });
   }
@@ -999,6 +1223,434 @@ footer details[open] summary { margin-bottom: 4px; }
     draw();
   })();
 
+  // ══════════════════════════════════════════════════════════
+  // 위성 지도 — 카카오맵 스카이뷰 위에 축제장 핀 + 분야 색 번호 (앱 '행사' 탭과 같은 내용)
+  //   위: 축제 고르기 칩 / 지도: 축제장 핀 + 번호 / 옆(휴대폰은 아래): 분야 칩 + 목록
+  //   번호를 누르면 이름 말풍선 + 목록에서 그 가게 표시, 말풍선이나 '상세'를 누르면 가맹점 상세 창
+  // ══════════════════════════════════════════════════════════
+  // 카카오 지도 JavaScript 키 (카카오 디벨로퍼스 JNU_GAME 앱). 이 키에 등록된 주소
+  // (https://jmin-22-d.github.io)에서만 지도가 떠요. 다른 주소에서 열면 지도 자리에
+  // 안내가 나오고, 목록은 그대로 쓸 수 있어요.
+  const KAKAO_KEY = '4619836e29156b1dc538cdae75e71148';
+  const EV_MAP_KM = 3;      // 지도에 번호로 찍는 범위 (축제장에서 직선 3km 안, 위치가 확인된 가게만)
+  const evBox = $('#evMapBox'), evListEl = $('#evList');
+  let evId = null, evCat = '', evCur = [], evSel = null, evSeen = false;
+  let kmap = null, kmapState = 'idle', evMarks = [], evVenue = null, evLabel = null;
+  const catOf = (m) => U.CATS[m.cat] || U.CATS.shop;
+  const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+
+  // 진행 중·다가오는 축제를 앞에, 지난 축제는 최근 것부터 뒤에
+  const evFests = () => [...F.filter((f) => f.st.key !== 'ended'), ...F.filter((f) => f.st.key === 'ended').reverse()];
+  function evItems(f) {
+    let n = 0;
+    return U.nearby(f).filter((x) => !x.m.closed).map((x) => {
+      const pos = U.hasPos(x.m) && (x.d == null || x.d <= EV_MAP_KM);
+      return { ...x, pos, num: pos ? ++n : null };
+    });
+  }
+  function selectEvent(id) {
+    evId = id; evCat = ''; evSel = null;
+    evCur = evItems(byId[id]);
+    drawEvChips(); drawEvHead(); drawEvCats(); drawEvList();
+    evListEl.scrollTop = 0;
+    drawEvMap();
+  }
+  // 축제 패널의 '위성 지도로 보기' · 주소 #event=… 에서 불러요
+  function showEvent(id) {
+    if (evId !== id) selectEvent(id);
+    $('#eventSec').scrollIntoView({ behavior: 'smooth' });
+  }
+  function drawEvChips() {
+    const box = $('#evChips');
+    box.innerHTML = evFests().map((f) => `<button class="chip" type="button" data-id="${f.id}" aria-pressed="${f.id === evId}">${esc(f.short)}${f.st.key === 'live' ? ' <small>진행 중</small>' : f.st.key === 'ended' ? ' <small>지난</small>' : ''}</button>`).join('');
+    const on = box.querySelector('[aria-pressed="true"]');
+    if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft - 12;
+  }
+  function drawEvHead() {
+    const f = byId[evId], pinned = evCur.filter((x) => x.pos).length;
+    $('#evHead').innerHTML = `<div class="eh-t"><b>${esc(f.name)}</b><span class="badge ${f.st.key}">${f.st.label}</span>${f.tentative ? '<span class="badge tent">예정 일정</span>' : ''}</div>
+      <span class="eh-m">${U.range(f)} · ${esc(f.sigun)} ${esc(f.venue.split(' (')[0])}</span>
+      <span class="eh-c">도민증 가맹점 ${evCur.length}곳${evCur.length ? ` · 지도에 ${pinned}곳` : ''}</span>
+      <div class="eh-a"><button type="button" data-fest="${f.id}">축제 정보</button><a href="${esc(U.kakaoFest(f))}" target="_blank" rel="noopener">축제장 길찾기</a></div>`;
+  }
+  function drawEvCats() {
+    const counts = countBy(evCur.map((x) => x.m), 'cat');
+    $('#evCats').innerHTML = evCur.length ? [['', '전체', evCur.length, ''], ...Object.keys(U.CATS).filter((k) => counts[k]).map((k) => [k, U.CATS[k].label, counts[k], U.CATS[k].tag])]
+      .map(([k, l, n, tag]) => `<button class="chip" type="button" data-c="${k}" aria-pressed="${evCat === k}">${tag ? `<i class="dot" style="--tag:${tag}"></i>` : ''}${l}<small>${n}</small></button>`).join('') : '';
+    $('#evCats').hidden = !evCur.length;
+  }
+  function drawEvList() {
+    const list = evCur.map((x, i) => [x, i]).filter(([x]) => !evCat || x.m.cat === evCat);
+    const sg = byId[evId].sigun;
+    evListEl.innerHTML = list.map(([x, i]) => `<div class="evrow${evSel === i ? ' on' : ''}" data-i="${i}" role="button" tabindex="0">
+        <span class="n${x.pos ? '' : ' nopos'}" style="--tag:${catOf(x.m).tag}">${x.pos ? x.num : '·'}</span>
+        <span class="t"><b>${esc(x.m.name)}</b><span>${esc(x.m.benefit[0] || '')}</span></span>
+        <span class="r"><small>${esc(x.short || '')}</small><button class="dbtn" type="button" data-md="${i}">상세</button></span></div>`).join('')
+      || `<div class="empty">축제장 가까이에서 확인된 가맹점이 없어요. <button type="button" data-sg="${esc(sg)}">${esc(sg)} 가맹점 전체 보기</button></div>`;
+  }
+  $('#evChips').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) selectEvent(b.dataset.id); });
+  $('#evHead').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fest]'); if (!b) return;
+    select({ type: 'fest', id: b.dataset.fest }, false);
+    $('#mapSec').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('#evCats').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    evCat = b.dataset.c;
+    if (evSel != null && evCat && evCur[evSel].m.cat !== evCat) selectMerchant(null);
+    drawEvCats(); drawEvList(); filterMarks();
+  });
+  evListEl.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-md]');
+    if (d) { openEvDetail(+d.dataset.md); return; }
+    const s = e.target.closest('[data-sg]');
+    if (s) { $('#sgSel').value = s.dataset.sg; $('#sgSel').dispatchEvent(new Event('change')); $('#finder').scrollIntoView({ behavior: 'smooth' }); return; }
+    const r = e.target.closest('[data-i]');
+    if (r) selectMerchant(+r.dataset.i, true);
+  });
+  evListEl.addEventListener('keydown', (e) => {
+    const r = e.target.closest('[data-i]');
+    if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectMerchant(+r.dataset.i, true); }
+  });
+
+  // ── 카카오 지도 (위성 지도 칸이 화면 가까이 오면 그때 불러와요) ──
+  function loadKakao() {
+    kmapState = 'loading';
+    const s = document.createElement('script');
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_KEY}&autoload=false`;
+    s.onload = () => { try { kakao.maps.load(() => { kmapState = 'ready'; drawEvMap(); }); } catch (e) { evFail(); } };
+    s.onerror = evFail;
+    document.head.appendChild(s);
+    setTimeout(() => { if (kmapState === 'loading') evFail(); }, 12000);
+  }
+  function evFail() {
+    kmapState = 'failed';
+    const fb = $('#evFallback');
+    fb.hidden = false;
+    fb.innerHTML = '위성 지도를 불러오지 못했어요.<br>인터넷 연결을 확인하거나, 목록에서 가게를 골라 보세요.';
+  }
+  function drawEvMap() {
+    if (!evSeen || evId == null) return;
+    if (kmapState === 'idle') { loadKakao(); return; }
+    if (kmapState !== 'ready') return;
+    const f = byId[evId], km = kakao.maps;
+    const center = new km.LatLng(f.lat, f.lng);
+    if (!kmap) {
+      kmap = new km.Map($('#evMap'), { center, level: 4, mapTypeId: km.MapTypeId.HYBRID });
+      kmap.addControl(new km.ZoomControl(), km.ControlPosition.RIGHT);
+      km.event.addListener(kmap, 'click', () => selectMerchant(null));
+      // PC: 페이지를 굴리다 지도가 확대·축소되지 않게, 지도를 한 번 누른 뒤에만 휠로 확대해요
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        kmap.setZoomable(false);
+        evBox.addEventListener('pointerdown', () => kmap.setZoomable(true), true);
+        evBox.addEventListener('mouseleave', () => kmap.setZoomable(false));
+      }
+    } else kmap.relayout();
+    evMarks.forEach((o) => o.setMap(null));
+    evMarks = [];
+    if (evVenue) evVenue.setMap(null);
+    if (evLabel) { evLabel.setMap(null); evLabel = null; }
+    const pin = document.createElement('div');
+    pin.className = 'ev-pin';
+    pin.innerHTML = `<b>🎪 ${esc(f.short)}</b>`;
+    evVenue = new km.CustomOverlay({ position: center, content: pin, xAnchor: 0.5, yAnchor: 1, zIndex: 3, map: kmap });
+    const bounds = new km.LatLngBounds();
+    bounds.extend(center);
+    let n = 0;
+    evCur.forEach((x, i) => {
+      if (!x.pos) return;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'ev-m';
+      el.style.setProperty('--tag', catOf(x.m).tag);
+      el.textContent = x.num;
+      el.setAttribute('aria-label', `${x.num}번 ${x.m.name}`);
+      el.addEventListener('click', (e) => { e.stopPropagation(); selectMerchant(i, false); });
+      const p = new km.LatLng(x.m.lat, x.m.lng);
+      const o = new km.CustomOverlay({ position: p, content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: 2, clickable: true, map: kmap });
+      o._i = i; o._el = el; o._cat = x.m.cat;
+      evMarks.push(o);
+      bounds.extend(p);
+      n++;
+    });
+    // 위쪽 축제 칩·오른쪽 확대 단추에 가리지 않게 여백을 두고 맞춰요
+    if (n) { kmap.setBounds(bounds, 80, 60, 40, 40); if (kmap.getLevel() < 3) kmap.setLevel(3); }
+    else { kmap.setLevel(4); kmap.setCenter(center); }
+    filterMarks();
+  }
+  function filterMarks() {
+    evMarks.forEach((o) => o.setMap(!evCat || o._cat === evCat ? kmap : null));
+  }
+  // 고른 가게를 지도 가운데(위쪽 칩 아래, 말풍선이 들어갈 만큼 조금 아래)로 옮겨요
+  function panVisible(ll) {
+    if (!kmap) return;
+    const proj = kmap.getProjection(), w = evBox.clientWidth, h = evBox.clientHeight;
+    const cp = proj.containerPointFromCoords(kmap.getCenter()), mp = proj.containerPointFromCoords(ll);
+    const tx = w / 2, ty = 60 + (h - 60) / 2 + 30;
+    kmap.panTo(proj.coordsFromContainerPoint(new kakao.maps.Point(cp.x + (mp.x - tx), cp.y + (mp.y - ty))));
+  }
+  function selectMerchant(i, fromList) {
+    evSel = i;
+    evMarks.forEach((o) => o._el.classList.toggle('on', o._i === i));
+    evListEl.querySelectorAll('.evrow').forEach((r) => r.classList.toggle('on', +r.dataset.i === i));
+    if (evLabel) { evLabel.setMap(null); evLabel = null; }
+    if (i == null) return;
+    const x = evCur[i];
+    if (!fromList) {
+      // 목록 안에서만 굴려요 (페이지 전체가 움직이지 않게)
+      const row = evListEl.querySelector(`.evrow[data-i="${i}"]`);
+      if (row && (row.offsetTop < evListEl.scrollTop || row.offsetTop + row.offsetHeight > evListEl.scrollTop + evListEl.clientHeight)) evListEl.scrollTo({ top: row.offsetTop - 8, behavior: 'smooth' });
+    }
+    if (!x.pos) { if (fromList) openEvDetail(i); return; }    // 지도 위치가 없는 가게는 바로 상세로
+    if (!kmap) return;
+    const p = new kakao.maps.LatLng(x.m.lat, x.m.lng);
+    const lab = document.createElement('div');
+    lab.className = 'ev-label';
+    lab.innerHTML = `<div class="bub"><b>${esc(x.m.name)}</b><span>${esc(x.m.benefit[0] || '')}</span><em>눌러서 상세 보기</em></div>`;
+    lab.addEventListener('click', (e) => { e.stopPropagation(); openEvDetail(i); });
+    evLabel = new kakao.maps.CustomOverlay({ position: p, content: lab, xAnchor: 0.5, yAnchor: 1, zIndex: 5, clickable: true, map: kmap });
+    panVisible(p);
+    // 휴대폰처럼 지도가 목록 위에 있을 때, 목록에서 고르면 지도가 보이게 올려 줘요
+    if (fromList) {
+      const r = evBox.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) window.scrollTo({ top: scrollY + r.top - 64, behavior: 'smooth' });
+    }
+  }
+  // 위성 지도 칸이 화면 가까이 오면 카카오 지도를 불러와요 (처음부터 불러오면 첫 화면이 느려져요)
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect(); evSeen = true; drawEvMap();
+    }, { rootMargin: '400px 0px' });
+    io.observe(evBox);
+  } else evSeen = true;
+  let evRz;
+  new ResizeObserver(() => { clearTimeout(evRz); evRz = setTimeout(() => { if (kmap) kmap.relayout(); }, 120); }).observe(evBox);
+
+  // ── 창 열고 닫기 (가맹점 상세 · 스탬프 받기 · 보상 받기) ──
+  const mdet = $('#mdetail'), mdBody = $('#mdBody');
+  const flow = $('#stampFlow'), sfBody = $('#sfBody');
+  const rv = $('#rewardView'), rvBody = $('#rvBody');
+  const modalFocus = new Map();
+  function openModal(el) {
+    if (el.hidden) modalFocus.set(el, document.activeElement);
+    el.hidden = false;
+    document.documentElement.classList.add('modal-open');
+    el.firstElementChild.scrollTop = 0;
+    const x = el.querySelector('.sfbar .x');
+    if (x) x.focus({ preventScroll: true });
+  }
+  function closeModal(el) {
+    if (el.hidden) return;
+    el.hidden = true;
+    if ([mdet, flow, rv].every((x) => x.hidden)) document.documentElement.classList.remove('modal-open');
+    const p = modalFocus.get(el);
+    if (p && document.contains(p)) p.focus({ preventScroll: true });
+  }
+  // 창 바깥(어두운 곳)을 누르면 닫혀요
+  [mdet, flow, rv].forEach((el) => el.addEventListener('click', (e) => { if (e.target === el) closeModal(el); }));
+  const barHtml = (label) => `<div class="sfbar"><button class="x" type="button" data-close aria-label="닫기">${ICON_BACK}</button>${label}</div>`;
+
+  // ── 가맹점 상세 (앱의 '부스 상세'처럼: 혜택 · 가게 정보 · 길찾기 · 스탬프) ──
+  const openEvDetail = (i) => { const x = evCur[i]; if (x) openMDetail(x.m, `${byId[evId].short} · ${x.label || x.m.sigun}`); };
+  function openMDetail(m, sub) {
+    const cat = catOf(m);
+    const tel = m.phone ? m.phone.replace(/[^0-9]/g, '') : '';
+    mdBody.innerHTML = `${barHtml(`<span class="cat" style="--tag:${cat.tag}">${cat.label}</span>`)}
+      <h3 class="md-name">${esc(m.name)}</h3>
+      <p class="md-sub">${esc(sub || m.sigun)}</p>
+      <div class="md-card"><h3>도민증 혜택</h3>
+        <ul class="md-ben">${m.benefit.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+        <p class="md-tip">결제 <b>전에</b> 도민증을 보여 주세요. 혜택은 가게 사정에 따라 바뀔 수 있어요.</p></div>
+      <div class="md-card"><h3>가게 정보</h3>
+        <dl class="md-dl">${m.addr ? `<div><dt>주소</dt><dd>${esc(m.addr)}</dd></div>` : ''}${tel ? `<div><dt>전화</dt><dd><a href="tel:${tel}">${esc(m.phone)}</a></dd></div>` : ''}<div><dt>지역</dt><dd>${esc(m.sigun)}</dd></div></dl>
+        ${m.note ? `<div class="md-note">${esc(m.note)}</div>` : ''}</div>
+      <div class="md-acts"><a class="btn btn-kakao" href="${esc(U.kakaoTo(m))}" target="_blank" rel="noopener">카카오맵 길찾기</a>
+        <button class="btn btn-primary" type="button" data-stamp>🧾 영수증으로 스탬프 받기</button></div>
+      ${m.web ? `<a class="md-link" href="${esc(m.web)}" target="_blank" rel="noopener">가게 누리집 보기 ↗</a>` : ''}`;
+    mdBody.querySelector('[data-close]').addEventListener('click', () => closeModal(mdet));
+    mdBody.querySelector('[data-stamp]').addEventListener('click', () => openStampFlow(m.id));
+    openModal(mdet);
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // 스탬프 — 가맹점에서 도민증 혜택을 받고 영수증 사진으로 인증하면 1개 (앱과 같은 내용)
+  // ══════════════════════════════════════════════════════════
+  // ★ 보상은 전북특별자치도청이 지급해요. 품목(item)·받는 곳(where)은 도청과 확정되면 채워 주세요.
+  //   비어 있으면 화면에 '확정되면 안내' 로 나와요. 확정되지 않은 품목은 적지 마세요.
+  //   앱(전북ON-축제앱 index.html)의 STAMP 도 같이 고쳐 주세요.
+  // 서버가 없어서 인증은 이 기기 안에서만 이뤄지고, 보상은 도청 담당자가 화면을 보고 확인해요.
+  // 앱과 이 누리집은 주소(jmin-22-d.github.io)가 같아서, 같은 브라우저에서 열면 스탬프 기록을 같이 써요.
+  const STAMP = {
+    provider: '전북특별자치도청',
+    goals: [
+      { n: 3, reward: '1단계 보상', item: '' },
+      { n: 5, reward: '2단계 보상', item: '' },
+      { n: 10, reward: '3단계 보상', item: '' },
+    ],
+    where: '',        // 예: '전북특별자치도청 ○○과 (평일 09:00~18:00)'
+  };
+  const rewardName = (g) => (g.item ? `${g.reward} · ${g.item}` : g.reward);
+  const whereText = STAMP.where || '받는 곳이 정해지면 안내되는 곳';
+  const STAMP_KEY = 'jbon-stamps';
+  const mById = Object.fromEntries(M.map((m) => [m.id, m]));
+  const maxGoal = Math.max(...STAMP.goals.map((g) => g.n));
+  const sload = () => { try { const d = JSON.parse(localStorage.getItem(STAMP_KEY)); if (d && Array.isArray(d.list)) return { list: d.list, claimed: d.claimed || [] }; } catch (e) { /* 저장소를 못 쓰는 브라우저 */ } return { list: [], claimed: [] }; };
+  let SD = sload();
+  function ssave() { try { localStorage.setItem(STAMP_KEY, JSON.stringify(SD)); return true; } catch (e) { return false; } }
+  const dkey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  function renderStamps() {
+    const n = SD.list.length;
+    const isGoal = (k) => STAMP.goals.some((g) => g.n === k);
+    const next = STAMP.goals.find((g) => n < g.n);
+    $('#stampCard').innerHTML = `<div class="top"><b>스탬프 ${n}개</b><span>${next ? `${next.n - n}개 더 모으면 ${esc(rewardName(next))} (도청 지급)` : '모든 보상을 모았어요!'}</span></div>
+      <div class="slots">${Array.from({ length: Math.max(maxGoal, n) }, (_, i) => `<span class="slot${i < n ? ' on' : ''}${isGoal(i + 1) ? ' goal' : ''}">${i < n ? '✓' : isGoal(i + 1) ? '🎁' : i + 1}</span>`).join('')}</div>`;
+    $('#rewardList').innerHTML = `<p class="rw-note">🏛️ 보상은 <b>${esc(STAMP.provider)}</b>에서 지급해요.${STAMP.goals.some((g) => !g.item) || !STAMP.where ? ' 품목과 받는 곳은 확정되면 안내돼요.' : ''}</p>` + STAMP.goals.map((g, gi) => {
+      const done = SD.claimed.includes(g.n), ready = !done && n >= g.n;
+      return `<div class="rw${ready ? ' ready' : done ? ' done' : ''}"><span class="n">${g.n}</span>
+        <div class="t"><b>${esc(rewardName(g))}</b><span>${done ? '받았어요' : ready ? '지금 받을 수 있어요' : `${g.n - n}개 남았어요`} · 도청 지급</span></div>
+        ${ready ? `<button class="btn btn-primary" type="button" data-claim="${gi}">보상 받기</button>` : ''}</div>`;
+    }).join('');
+    $('#stampCount').textContent = n ? `${n}개` : '';
+    $('#stampList').innerHTML = SD.list.map((s, i) => [s, i]).reverse().map(([s, i]) => `<button class="stamp-item" type="button" data-si="${i}">
+        ${s.photo ? `<img src="${s.photo}" alt="">` : '<span class="noimg">🧾</span>'}<span><b>${esc(s.name)}</b><span>${esc(s.date.replace(/-/g, '.'))} 인증</span></span></button>`).join('')
+      || '<div class="empty">아직 스탬프가 없어요. 가맹점에서 혜택을 받고 영수증을 찍어 보세요.</div>';
+  }
+  $('#stampRules').innerHTML = [
+    '가맹점에서 결제 전에 전북사랑도민증을 보여 주고 혜택을 받아요.',
+    '영수증을 찍어 올리면 스탬프 1개. 같은 가게는 하루에 1개까지예요.',
+    `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}에서 보상을 지급해요. ${STAMP.where ? `${STAMP.where}에서` : '받는 곳이 정해지면 그곳에서'} '보상 받기' 화면을 도청 담당자에게 보여 주세요.`,
+    '영수증 사진은 이 기기에만 저장되고 어디로도 보내지 않아요. 카드 번호 같은 정보는 가리고 찍어도 돼요.',
+    '휴대폰으로 모으면 들고 다니며 보여 주기 좋아요. 같은 휴대폰·같은 브라우저라면 전북ON 앱과 기록이 이어져요.',
+  ].map((t) => `<li>${esc(t)}</li>`).join('');
+  $('#stampAdd').addEventListener('click', () => openStampFlow(null));
+  $('#rewardList').addEventListener('click', (e) => { const b = e.target.closest('[data-claim]'); if (b) openReward(+b.dataset.claim); });
+  $('#stampList').addEventListener('click', (e) => { const b = e.target.closest('[data-si]'); if (b) openStampView(+b.dataset.si); });
+  // 다른 탭(앱 등)에서 스탬프를 받으면 여기에도 바로 반영
+  window.addEventListener('storage', (e) => { if (e.key === STAMP_KEY) { SD = sload(); renderStamps(); } });
+
+  // 스탬프 받기: ① 가게 고르기 → ② 영수증 사진 → 받기
+  const sf = { mid: null, photo: null, q: '' };
+  const sIdx = M.map((m) => `${m.name} ${m.benefit.join(' ')} ${m.addr || ''} ${m.sigun}`.toLowerCase());
+  function openStampFlow(mid) {
+    sf.mid = mid; sf.photo = null; sf.q = '';
+    drawFlow();
+    openModal(flow);
+  }
+  function pickList() {
+    const q = sf.q.trim().toLowerCase();
+    // 검색어가 없으면 위성 지도에서 보고 있는 축제 근처 가게부터 보여 줘요
+    // 이름에 검색어가 들어간 가게를 혜택·주소로만 걸린 가게보다 앞에
+    const base = q ? M.filter((m, i) => sIdx[i].includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : evCur.map((x) => x.m);
+    return base.filter((m) => !m.closed).slice(0, 8);
+  }
+  const pickHtml = (empty) => pickList().map((x) => `<button type="button" data-mid="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.sigun)} · ${esc(x.benefit[0] || '')}</span></button>`).join('') || `<span class="small">${empty}</span>`;
+  function drawFlow() {
+    const m = sf.mid != null ? mById[sf.mid] : null;
+    sfBody.innerHTML = `${barHtml('<h2>스탬프 받기</h2>')}
+      <div class="step"><h3>① 혜택 받은 가게</h3>
+        ${m ? `<div class="chosen"><span>${esc(m.name)}</span><button type="button" data-change>바꾸기</button></div>`
+            : `<input id="sfQ" type="search" placeholder="가게 이름으로 찾기" autocomplete="off" aria-label="가게 이름으로 찾기" value="${esc(sf.q)}">
+               <div class="pick" id="sfPick">${pickHtml('가게 이름을 입력해 주세요.')}</div>`}
+      </div>
+      <div class="step"><h3>② 영수증 사진<small>카드 번호는 가려도 돼요</small></h3>
+        <label class="photo" for="sfFile">${sf.photo ? `<img src="${sf.photo}" alt="올린 영수증">` : '📷 눌러서 영수증 찍기 · 사진 고르기'}</label>
+        <input id="sfFile" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div class="err" id="sfErr" role="alert"></div>
+      <button class="btn btn-primary" type="button" data-save>스탬프 받기</button>
+      <p class="small">사진은 이 기기에만 저장되고 어디로도 보내지 않아요.</p>`;
+    const qEl = sfBody.querySelector('#sfQ');
+    if (qEl) qEl.addEventListener('input', (e) => { sf.q = e.target.value; sfBody.querySelector('#sfPick').innerHTML = pickHtml('찾는 가게가 없어요.'); });
+    sfBody.querySelector('#sfFile').addEventListener('change', (e) => { const file = e.target.files && e.target.files[0]; if (file) shrinkPhoto(file); });
+  }
+  sfBody.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { closeModal(flow); return; }
+    if (e.target.closest('[data-change]')) { sf.mid = null; drawFlow(); return; }
+    const p = e.target.closest('[data-mid]');
+    if (p) { sf.mid = +p.dataset.mid; drawFlow(); return; }
+    if (e.target.closest('[data-save]')) saveStamp();
+  });
+  // 저장 공간을 아끼려고 긴 변 640px JPEG 로 줄여서 보관해요
+  function shrinkPhoto(file) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 640 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        sf.photo = c.toDataURL('image/jpeg', 0.6);
+        drawFlow();
+      };
+      img.onerror = () => { sfBody.querySelector('#sfErr').textContent = '사진을 읽지 못했어요. 다른 사진으로 해 주세요.'; };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  function saveStamp() {
+    const err = sfBody.querySelector('#sfErr');
+    if (sf.mid == null) { err.textContent = '혜택 받은 가게를 골라 주세요.'; return; }
+    if (!sf.photo) { err.textContent = '영수증 사진을 찍거나 골라 주세요.'; return; }
+    SD = sload();                 // 다른 탭(앱)에서 받은 스탬프를 덮어쓰지 않게 한 번 더 읽어요
+    const today = dkey(new Date());
+    if (SD.list.some((s) => s.mid === sf.mid && s.date === today)) { err.textContent = '이 가게는 오늘 이미 스탬프를 받았어요. 내일 다시 받을 수 있어요.'; return; }
+    const m = mById[sf.mid];
+    SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: sf.photo });
+    if (!ssave()) {               // 저장 공간이 차면 사진 없이라도 스탬프는 남겨요
+      SD.list[SD.list.length - 1].photo = null;
+      if (!ssave()) { SD.list.pop(); err.textContent = '저장 공간이 부족해 저장하지 못했어요.'; return; }
+    }
+    closeModal(flow);
+    closeModal(mdet);
+    renderStamps();
+    $('#stampSec').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // 스탬프 한 장 보기 (영수증 확인·잘못 찍은 것 지우기)
+  function openStampView(i) {
+    const s = SD.list[i]; if (!s) return;
+    sfBody.innerHTML = `${barHtml('<h2>내 스탬프</h2>')}
+      <div class="step"><h3>${esc(s.name)}</h3><span class="small">${esc(s.date.replace(/-/g, '.'))} 인증</span>
+        ${s.photo ? `<img class="receipt-big" src="${s.photo}" alt="영수증 사진">` : '<div class="empty">사진 없이 저장된 스탬프예요.</div>'}</div>
+      <button class="btn btn-ghost" type="button" data-del>이 스탬프 지우기</button>`;
+    sfBody.querySelector('[data-del]').addEventListener('click', () => {
+      if (!confirm('이 스탬프를 지울까요? 지우면 되돌릴 수 없어요.')) return;
+      SD.list.splice(i, 1); ssave(); closeModal(flow); renderStamps();
+    });
+    openModal(flow);
+  }
+
+  // 보상 받기: 도청 담당자에게 보여 주는 화면. 담당자가 확인한 뒤 '지급 완료'를 눌러요.
+  function openReward(gi) {
+    const g = STAMP.goals[gi];
+    rvBody.innerHTML = `${barHtml('<h2>보상 받기</h2>')}
+      <div class="bigcount"><b>${SD.list.length}</b>도민증 스탬프</div>
+      <div class="step"><h3>🎁 ${esc(rewardName(g))}</h3><span class="small">${g.n}개 달성 · ${esc(STAMP.provider)} 지급<br>${esc(whereText)}에서 이 화면을 도청 담당자에게 보여 주세요</span></div>
+      <div class="step"><h3>인증한 가게</h3><ul class="notes">${SD.list.map((s) => `<li>${esc(s.date.replace(/-/g, '.'))} · ${esc(s.name)}</li>`).join('')}</ul></div>
+      <button class="btn btn-primary" type="button" data-give>도청 담당자 확인 · 지급 완료</button>
+      <p class="small">도청 담당자가 확인한 뒤에 눌러 주세요. 같은 보상은 다시 받을 수 없어요.</p>`;
+    rvBody.querySelector('[data-close]').addEventListener('click', () => closeModal(rv));
+    rvBody.querySelector('[data-give]').addEventListener('click', () => {
+      if (!confirm(`'${rewardName(g)}' 지급을 완료할까요?`)) return;
+      SD = sload();
+      if (!SD.claimed.includes(g.n)) SD.claimed.push(g.n);
+      ssave(); closeModal(rv); renderStamps();
+    });
+    openModal(rv);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!rv.hidden) closeModal(rv);
+    else if (!flow.hidden) closeModal(flow);
+    else if (!mdet.hidden) closeModal(mdet);
+  });
+  renderStamps();
+  selectEvent((evFests()[0] || F[0]).id);
+
   // ── 푸터 ──
   $('#footTeam').textContent = `${C.team} 제작`;
   $('#footDate').textContent = `데이터 확인일 ${C.baseDate.replace(/-/g, '.')}`;
@@ -1007,15 +1659,17 @@ footer details[open] summary { margin-bottom: 4px; }
     `<li>할인가맹점·도민증 안내: <a href="${C.merchantUrl}" target="_blank" rel="noopener">전북사랑도민 누리집 할인가맹점 현황</a> · <a href="${C.benefitUrl}" target="_blank" rel="noopener">기본혜택 소개</a> · <a href="${C.guideUrl}" target="_blank" rel="noopener">신청절차 안내</a> · <a href="${C.faqUrl}" target="_blank" rel="noopener">자주하는 질문</a></li>`,
     `<li><details><summary>축제 일정 출처 ${srcs.length}곳</summary>투어전북 축제 목록·한국관광공사 축제 정보·시군 누리집·언론 보도로 교차 확인했어요. ‘예정 일정’은 주최 측이 등록한 일정이에요. ${srcs.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(', ')}</details></li>`,
     `<li><details><summary>사진 출처 ${F.filter((f) => f.photo).length}장 (위키미디어 공용)</summary>${F.filter((f) => f.photo).map((f) => `<a href="${esc(f.photo.page)}" target="_blank" rel="noopener">${esc(U.credit(f.photo, false))}</a>`).join(' / ')}. ‘참고 이미지’는 해당 축제 현장 사진이 아니에요.</details></li>`,
-    `<li>지도: 통계청 행정구역 경계(2013, southkorea-maps) · 축제장·가맹점 좌표 © OpenStreetMap 기여자. 거리는 직선거리 대략값이에요.</li>`,
+    `<li>지도: 통계청 행정구역 경계(2013, southkorea-maps) · 축제장·가맹점 좌표 © OpenStreetMap 기여자 · 위성 지도 카카오맵 스카이뷰. 거리는 직선거리 대략값이에요.</li>`,
+    `<li>스탬프: 영수증 사진과 기록은 이 기기의 브라우저에만 저장돼요. 보상은 전북특별자치도청이 지급하며, 품목과 받는 곳은 확정되면 안내돼요.</li>`,
     `<li>이 지도는 서포터즈 홍보 활동으로 만든 비공식 안내물이에요. 축제·혜택 정보는 바뀔 수 있으니 공식 안내를 함께 확인해 주세요.</li>`,
   ].join('');
 
-  // 주소의 #fest=imsil, #sigun=전주시 로 바로 열기 (QR 공유용)
+  // 주소의 #fest=imsil, #sigun=전주시, #event=imsil(위성 지도) 로 바로 열기 (QR 공유용)
   const h = decodeURIComponent(location.hash.slice(1)).split('=');
   if (h[0] === 'fest' && byId[h[1]]) select({ type: 'fest', id: h[1] }, false);
   else if (h[0] === 'sigun' && G.sigun[h[1]]) select({ type: 'sigun', id: h[1] }, false);
   else { drawMarkers(); renderPanel(); }
+  if (h[0] === 'event' && byId[h[1]]) { selectEvent(h[1]); $('#eventSec').scrollIntoView(); }
   // 웹폰트가 늦게 오면 이름표 폭이 달라지므로 한 번 더 배치
   if (document.fonts) document.fonts.ready.then(drawMarkers);
 })();
