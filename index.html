@@ -495,6 +495,21 @@ html.modal-open { overflow: hidden; }
 .sf .photo { display: grid; place-items: center; min-height: 140px; border: 2px dashed var(--line); border-radius: 14px; background: var(--soft); cursor: pointer; color: var(--ink3); font-size: 14px; font-weight: 700; overflow: hidden; text-align: center; padding: 8px; }
 .sf .photo img { width: 100%; max-height: 260px; object-fit: contain; display: block; }
 .sf .err { color: var(--live); font-size: 13px; font-weight: 700; min-height: 18px; }
+.sf .pick-head { margin: 0; }
+.sf .pick-head b { color: var(--accent-ink); }
+.sf .pick { max-height: 300px; }
+.sf .pick mark { background: #FFE27A; color: inherit; border-radius: 3px; padding: 0 1px; }
+.sf .chosen small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--ink3); }
+.sf .photo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sf .photo-btns .btn { padding: 11px 8px; font-size: 14px; }
+.sf .won { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 0 14px; cursor: text; }
+.sf .won:focus-within { border-color: var(--accent); }
+.sf .won input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; font: inherit; font-size: 18px; font-weight: 800; text-align: right; color: var(--ink); outline: none; }
+.sf .won span { font-weight: 700; color: var(--ink2); }
+.sf .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--ink2); cursor: pointer; }
+.sf .check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); }
+.sf .verify { list-style: none; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--soft); font-size: 12.5px; line-height: 1.5; color: var(--ink2); display: grid; gap: 2px; }
+.sf [data-save]:disabled { opacity: .65; cursor: progress; }
 .sf .small { margin: 0; font-size: 12.5px; color: var(--ink3); }
 .sf .bigcount { text-align: center; padding: 18px; border-radius: 18px; background: linear-gradient(150deg, var(--accent), #0A6F58); color: #fff; font-weight: 700; }
 .sf .bigcount b { display: block; font-size: 52px; font-weight: 800; line-height: 1.1; }
@@ -1516,6 +1531,7 @@ html.modal-open { overflow: hidden; }
       { n: 10, reward: '3단계 보상', item: '' },
     ],
     where: '',        // 예: '전북특별자치도청 ○○과 (평일 09:00~18:00)'
+    nearM: 500,       // 위치가 확인된 가맹점은 가게에서 이 거리(m) 안에서만 스탬프를 받아요. 0 이면 위치 확인 안 함
   };
   const rewardName = (g) => (g.item ? `${g.reward} · ${g.item}` : g.reward);
   const whereText = STAMP.where || '받는 곳이 정해지면 안내되는 곳';
@@ -1545,19 +1561,20 @@ html.modal-open { overflow: hidden; }
         <div class="t"><b>${esc(rewardName(g))}</b><span>${done ? '받았어요 · 도청 지급' : ready ? (P ? '다 모았어요 · 제안 단계라 아직 받을 수 없어요' : '지금 받을 수 있어요 · 도청 지급') : `${g.n - n}개 남았어요 · ${payTag}`}</span></div>
         ${ready ? `<button class="btn ${P ? 'btn-ghost' : 'btn-primary'}" type="button" data-claim="${gi}">${P ? '보상 화면 미리 보기' : '보상 받기'}</button>` : ''}</div>`;
     }).join('');
-    $('#stampCount').textContent = n ? `${n}개` : '';
+    $('#stampCount').textContent = n ? `${n}개${spentSum() ? ` · ${wonTxt(spentSum())}` : ''}` : '';
     $('#stampList').innerHTML = SD.list.map((s, i) => [s, i]).reverse().map(([s, i]) => `<button class="stamp-item" type="button" data-si="${i}">
-        ${s.photo ? `<img src="${s.photo}" alt="">` : '<span class="noimg">🧾</span>'}<span><b>${esc(s.name)}</b><span>${esc(s.date.replace(/-/g, '.'))} 인증</span></span></button>`).join('')
+        ${s.photo ? `<img src="${s.photo}" alt="">` : '<span class="noimg">🧾</span>'}<span><b>${esc(s.name)}</b><span>${esc(s.date.replace(/-/g, '.'))} 인증${stampMeta(s)}</span></span></button>`).join('')
       || '<div class="empty">아직 스탬프가 없어요. 가맹점에서 혜택을 받고 영수증을 찍어 보세요.</div>';
   }
   $('#stampRules').innerHTML = [
     '가맹점에서 결제 전에 전북사랑도민증을 보여 주고 혜택을 받아요.',
-    '영수증을 찍어 올리면 스탬프 1개. 같은 가게는 하루에 1개까지예요.',
+    '오늘 찍은 영수증 사진과 결제 금액을 올리면 스탬프 1개. 같은 가게는 하루에 1개, 같은 영수증 사진은 한 번만 쓸 수 있어요.',
+    STAMP.nearM ? `위치가 확인된 가맹점은 가게 ${STAMP.nearM}m 안에서만 받을 수 있어요. 받기를 누를 때 위치를 한 번 확인해요.` : '',
     P ? `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}이 보상을 주는 ‘도민증 스탬프 투어’를 서포터즈가 제안했어요. 시범 운영이 정해지기 전이라 지금은 보상을 받을 수 없어요.`
       : `${STAMP.goals.map((g) => g.n).join('·')}개를 모으면 ${STAMP.provider}에서 보상을 지급해요. ${STAMP.where ? `${STAMP.where}에서` : '받는 곳이 정해지면 그곳에서'} '보상 받기' 화면을 도청 담당자에게 보여 주세요.`,
-    '영수증 사진은 이 기기에만 저장되고 어디로도 보내지 않아요. 카드 번호 같은 정보는 가리고 찍어도 돼요.',
+    '영수증 사진은 이 기기에만 저장되고, 위치는 가게 근처인지 확인만 하고 저장하지 않아요. 둘 다 어디로도 보내지 않아요. 카드 번호 같은 정보는 가리고 찍어도 돼요.',
     '휴대폰으로 모으면 들고 다니며 보여 주기 좋아요. 같은 휴대폰·같은 브라우저라면 전북ON 앱과 기록이 이어져요.',
-  ].map((t) => `<li>${esc(t)}</li>`).join('');
+  ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
   $('#stampAdd').addEventListener('click', () => openStampFlow(null));
 
   // ── 시연 모드 (?demo=1) ── 발표·시연용 '예시 영수증' 과 예시 스탬프 채우기
@@ -1606,7 +1623,7 @@ html.modal-open { overflow: hidden; }
     g.strokeStyle = 'rgba(214, 48, 49, .85)'; g.lineWidth = 3; g.strokeRect(-150, -30, 300, 54);
     font(800, 24); g.fillStyle = 'rgba(214, 48, 49, .9)'; g.fillText('시연용 예시 영수증', 0, 6);
     g.restore();
-    return c.toDataURL('image/jpeg', 0.75);
+    return { photo: c.toDataURL('image/jpeg', 0.75), total: sum - off };
   }
   if (DEMO) {
     const bar = $('#demoBar');
@@ -1618,7 +1635,7 @@ html.modal-open { overflow: hidden; }
         const today = dkey(new Date()), seen = new Set();
         const near = evCur.length ? evCur : evItems(evFests()[0] || F[0]);
         const pool = [...near.map((x) => x.m), ...M].filter((m) => !m.closed && !seen.has(m.id) && seen.add(m.id) && !SD.list.some((s) => s.mid === m.id && s.date === today));
-        pool.slice(0, 2).forEach((m) => SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: sampleReceipt(m) }));
+        pool.slice(0, 2).forEach((m) => { const r = sampleReceipt(m); SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: r.photo, ph: photoHash(r.photo), amount: r.total, loc: 'demo' }); });
         ssave(); renderStamps();
       } else if (e.target.closest('[data-demo-reset]')) {
         if (!confirm('시연 기록을 모두 지울까요? (진짜 스탬프는 그대로예요)')) return;
@@ -1632,79 +1649,204 @@ html.modal-open { overflow: hidden; }
   window.addEventListener('storage', (e) => { if (e.key === STAMP_KEY) { SD = sload(); renderStamps(); } });
 
   // 스탬프 받기: ① 가게 고르기 → ② 영수증 사진 → 받기
-  const sf = { mid: null, photo: null, q: '' };
-  const sIdx = M.map((m) => `${m.name} ${m.benefit.join(' ')} ${m.addr || ''} ${m.sigun}`.toLowerCase());
+  const sf = { mid: null, photo: null, ph: '', q: '', amount: '', ok: false };
+  // 가게 찾기는 '이름'으로만 해요. 띄어쓰기·대소문자는 무시하고, 입력한 글자가 이름에 들어간 가맹점을 모두 보여 줘요.
+  //   예) '익' → 이름에 '익'이 들어간 가맹점 모두 → '익산' → 이름에 '익산'이 들어간 가맹점만
+  const nameKey = (s) => String(s).toLowerCase().replace(/\s+/g, '');
+  const NK = M.map((m) => nameKey(m.name));
+  const PICK_MAX = 200;
   function openStampFlow(mid) {
-    sf.mid = mid; sf.photo = null; sf.q = '';
+    Object.assign(sf, { mid, photo: null, ph: '', q: '', amount: '', ok: false });
     drawFlow();
     openModal(flow);
   }
   function pickList() {
-    const q = sf.q.trim().toLowerCase();
-    // 검색어가 없으면 주변 지도에서 보고 있는 축제 근처 가게부터 보여 줘요
-    // 이름에 검색어가 들어간 가게를 혜택·주소로만 걸린 가게보다 앞에
-    const base = q ? M.filter((m, i) => sIdx[i].includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : evCur.map((x) => x.m);
-    return base.filter((m) => !m.closed).slice(0, 8);
+    const q = nameKey(sf.q);
+    if (!q) return evCur.map((x) => x.m).filter((m) => !m.closed);   // 검색어가 없으면 지금 보고 있는 축제 근처 가게
+    // 이름이 검색어로 시작하는 가게를 먼저, 나머지는 가나다순
+    return M.map((m, i) => [m, NK[i].indexOf(q)]).filter(([m, at]) => at >= 0 && !m.closed)
+      .sort((a, b) => (a[1] > 0) - (b[1] > 0) || a[0].name.localeCompare(b[0].name, 'ko')).map(([m]) => m);
   }
-  const pickHtml = (empty) => pickList().map((x) => `<button type="button" data-mid="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.sigun)} · ${esc(x.benefit[0] || '')}</span></button>`).join('') || `<span class="small">${empty}</span>`;
+  function markName(name) {       // 이름에서 검색어 부분을 형광펜으로
+    const q = sf.q.trim().toLowerCase(), at = q ? name.toLowerCase().indexOf(q) : -1;
+    return at < 0 ? esc(name) : `${esc(name.slice(0, at))}<mark>${esc(name.slice(at, at + q.length))}</mark>${esc(name.slice(at + q.length))}`;
+  }
+  function pickHtml() {
+    const list = pickList(), q = sf.q.trim();
+    const head = q
+      ? (list.length ? `이름에 ‘${esc(q)}’ 들어간 가맹점 <b>${list.length}곳</b>${list.length > PICK_MAX ? ` · 앞의 ${PICK_MAX}곳만 보여요` : ''}` : `이름에 ‘${esc(q)}’ 들어간 가맹점이 없어요. 간판 이름에서 한두 글자만 넣어 보세요.`)
+      : (list.length ? '지금 보고 있는 축제 근처 가맹점이에요. 이름 한 글자만 넣어도 찾아 줘요.' : '가게 이름을 한 글자만 넣어도 그 글자가 들어간 가맹점을 모두 보여 줘요.');
+    return `<p class="small pick-head">${head}</p>${list.length ? `<div class="pick">${list.slice(0, PICK_MAX).map((x) => `<button type="button" data-mid="${x.id}"><b>${markName(x.name)}</b><span>${esc(x.sigun)} · ${esc((U.CATS[x.cat] || {}).label || '')} · ${esc(x.benefit[0] || '')}</span></button>`).join('')}</div>` : ''}`;
+  }
   function drawFlow() {
     const m = sf.mid != null ? mById[sf.mid] : null;
     sfBody.innerHTML = `${barHtml('<h2>스탬프 받기</h2>')}
       <div class="step"><h3>① 혜택 받은 가게</h3>
-        ${m ? `<div class="chosen"><span>${esc(m.name)}</span><button type="button" data-change>바꾸기</button></div>`
-            : `<input id="sfQ" type="search" placeholder="가게 이름으로 찾기" autocomplete="off" aria-label="가게 이름으로 찾기" value="${esc(sf.q)}">
-               <div class="pick" id="sfPick">${pickHtml('가게 이름을 입력해 주세요.')}</div>`}
+        ${m ? `<div class="chosen"><span>${esc(m.name)}<small>${esc(m.sigun)} · ${esc(m.benefit[0] || '')}</small></span><button type="button" data-change>바꾸기</button></div>`
+            : `<input id="sfQ" type="search" placeholder="가게 이름 한 글자만 넣어도 돼요 (예: 익산)" autocomplete="off" aria-label="가게 이름으로 찾기" value="${esc(sf.q)}">
+               <div id="sfPick">${pickHtml()}</div>`}
       </div>
-      <div class="step"><h3>② 영수증 사진<small>카드 번호는 가려도 돼요</small></h3>
-        <label class="photo" for="sfFile">${sf.photo ? `<img src="${sf.photo}" alt="올린 영수증">` : '📷 눌러서 영수증 찍기 · 사진 고르기'}</label>
-        <input id="sfFile" type="file" accept="image/*" capture="environment" hidden>
+      <div class="step"><h3>② 영수증 사진<small>오늘 찍은 사진만 · 카드 번호는 가려도 돼요</small></h3>
+        <label class="photo" for="sfFile">${sf.photo ? `<img src="${sf.photo}" alt="올린 영수증">` : '🧾 가게 이름·날짜·결제 금액이<br>잘 보이게 찍어 주세요'}</label>
+        <div class="photo-btns">
+          <label class="btn btn-ghost" for="sfCam">📷 사진 찍기</label>
+          <label class="btn btn-ghost" for="sfFile">🖼️ 앨범에서 고르기</label>
+        </div>
+        <input id="sfCam" type="file" accept="image/*" capture="environment" hidden>
+        <input id="sfFile" type="file" accept="image/*" hidden>
         ${DEMO ? '<button class="btn btn-ghost" type="button" data-sample>🧾 예시 영수증 쓰기 (시연용)</button>' : ''}
       </div>
+      <div class="step"><h3>③ 결제 금액<small>영수증에 찍힌 금액 그대로</small></h3>
+        <label class="won"><input id="sfAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 18,000" aria-label="결제 금액" value="${esc(sf.amount)}"><span>원</span></label>
+        <label class="check"><input id="sfOk" type="checkbox"${sf.ok ? ' checked' : ''}><span>영수증에 <b>${m ? esc(m.name) : '이 가게'}</b> 이름과 오늘 날짜가 찍혀 있어요</span></label>
+      </div>
+      <ul class="verify">
+        <li>📅 사진에 남은 촬영 날짜로 오늘 찍은 사진인지 확인해요</li>
+        <li>🔁 한 번 스탬프를 받은 영수증 사진은 다시 쓸 수 없어요</li>
+        ${STAMP.nearM ? `<li>📍 ${!m ? `위치가 확인된 가맹점은 가게 ${STAMP.nearM}m 안에서만 받을 수 있어요` : U.hasPos(m) ? `받기를 누르면 가게 ${STAMP.nearM}m 안에 있는지 위치를 한 번 확인해요` : '이 가게는 지도 위치가 없어 위치 확인은 건너뛰어요'}</li>` : ''}
+        ${DEMO ? '<li>🎬 시연 모드라 날짜·위치 확인은 건너뛰어요</li>' : ''}
+      </ul>
       <div class="err" id="sfErr" role="alert"></div>
       <button class="btn btn-primary" type="button" data-save>스탬프 받기</button>
-      <p class="small">사진은 이 기기에만 저장되고 어디로도 보내지 않아요.</p>`;
+      <p class="small">사진은 이 기기에만 저장돼요. 위치는 가게 근처인지 확인만 하고 저장하지 않아요. 둘 다 어디로도 보내지 않아요.</p>`;
     const qEl = sfBody.querySelector('#sfQ');
-    if (qEl) qEl.addEventListener('input', (e) => { sf.q = e.target.value; sfBody.querySelector('#sfPick').innerHTML = pickHtml('찾는 가게가 없어요.'); });
-    sfBody.querySelector('#sfFile').addEventListener('change', (e) => { const file = e.target.files && e.target.files[0]; if (file) shrinkPhoto(file); });
+    if (qEl) qEl.addEventListener('input', (e) => { sf.q = e.target.value; sfBody.querySelector('#sfPick').innerHTML = pickHtml(); });
+    sfBody.querySelectorAll('#sfCam, #sfFile').forEach((el) => el.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';        // 같은 사진을 다시 골라도 change 가 오도록
+      if (file) takePhoto(file);
+    }));
+    const aEl = sfBody.querySelector('#sfAmt');
+    aEl.addEventListener('input', () => {   // 숫자만 받고 세 자리마다 쉼표
+      const d = aEl.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 8);
+      aEl.value = sf.amount = d ? Number(d).toLocaleString('ko-KR') : '';
+    });
+    sfBody.querySelector('#sfOk').addEventListener('change', (e) => { sf.ok = e.target.checked; });
   }
   sfBody.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) { closeModal(flow); return; }
-    if (e.target.closest('[data-change]')) { sf.mid = null; drawFlow(); return; }
+    if (e.target.closest('[data-change]')) { sf.mid = null; sf.ok = false; drawFlow(); return; }
     if (e.target.closest('[data-sample]')) {
       if (sf.mid == null) { sfBody.querySelector('#sfErr').textContent = '혜택 받은 가게를 먼저 골라 주세요.'; return; }
-      sf.photo = sampleReceipt(mById[sf.mid]); drawFlow(); return;
+      const r = sampleReceipt(mById[sf.mid]);
+      Object.assign(sf, { photo: r.photo, ph: photoHash(r.photo), amount: r.total.toLocaleString('ko-KR') });
+      drawFlow(); return;
     }
     const p = e.target.closest('[data-mid]');
     if (p) { sf.mid = +p.dataset.mid; drawFlow(); return; }
     if (e.target.closest('[data-save]')) saveStamp();
   });
+
+  // ── 영수증 확인 ── 모두 이 기기 안에서만 해요 (사진·위치를 어디로도 보내지 않아요)
+  // 사진을 받으면: 촬영 날짜가 오늘인지 → 긴 변 640px JPEG 로 줄여 보관 → 이미 쓴 사진인지
+  async function takePhoto(file) {
+    const err = sfBody.querySelector('#sfErr');
+    err.textContent = '';
+    let buf = null;
+    try { buf = await file.arrayBuffer(); } catch (e) { /* 못 읽으면 파일 날짜로만 봐요 */ }
+    const shot = (buf && exifDate(buf)) || (file.lastModified ? dkey(new Date(file.lastModified)) : '');
+    if (!DEMO && shot && shot !== dkey(new Date())) {
+      err.textContent = `오늘 찍은 영수증 사진만 쓸 수 있어요. 이 사진은 ${shot.replace(/-/g, '.')}에 찍혔어요.`;
+      return;
+    }
+    let photo;
+    try { photo = await shrinkPhoto(file); } catch (e) { err.textContent = '사진을 읽지 못했어요. 다른 사진으로 해 주세요.'; return; }
+    const ph = photoHash(photo);
+    if (sload().list.some((s) => s.ph === ph)) { err.textContent = '이미 스탬프를 받은 영수증 사진이에요. 새 영수증을 찍어 주세요.'; return; }
+    Object.assign(sf, { photo, ph });
+    drawFlow();
+  }
+  // JPEG 에 남은 촬영 날짜(EXIF DateTimeOriginal, 없으면 DateTime)를 'YYYY-MM-DD' 로. 없으면 ''
+  function exifDate(buf) {
+    try {
+      const v = new DataView(buf);
+      if (v.getUint16(0) !== 0xFFD8) return '';
+      for (let p = 2; p + 10 < v.byteLength;) {
+        const mk = v.getUint16(p), len = v.getUint16(p + 2);
+        if (mk === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {          // APP1 'Exif'
+          const t = p + 10, le = v.getUint16(t) === 0x4949;
+          const u16 = (o) => v.getUint16(t + o, le), u32 = (o) => v.getUint32(t + o, le);
+          const find = (ifd, tag) => { for (let i = 0, n = u16(ifd); i < n; i++) { const e = ifd + 2 + i * 12; if (u16(e) === tag) return e; } return 0; };
+          const str = (e) => { if (!e) return ''; const n = Math.min(u32(e + 4), 19), o = u32(e + 4) > 4 ? u32(e + 8) : e + 8; let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(v.getUint8(t + o + i)); return s; };
+          const ifd0 = u32(4), sub = find(ifd0, 0x8769);
+          const d = (sub && str(find(u32(sub + 8), 0x9003))) || str(find(ifd0, 0x0132));
+          const r = /^(\d{4}):(\d{2}):(\d{2})/.exec(d);
+          return r && r[1] !== '0000' ? `${r[1]}-${r[2]}-${r[3]}` : '';
+        }
+        if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) break;                 // 사진 데이터가 시작되면 그만
+        p += 2 + len;
+      }
+    } catch (e) { /* 깨진 EXIF 는 없는 것으로 */ }
+    return '';
+  }
   // 저장 공간을 아끼려고 긴 변 640px JPEG 로 줄여서 보관해요
   function shrinkPhoto(file) {
-    const rd = new FileReader();
-    rd.onload = () => {
-      const img = new Image();
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(file), img = new Image();
       img.onload = () => {
         const k = Math.min(1, 640 / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        sf.photo = c.toDataURL('image/jpeg', 0.6);
-        drawFlow();
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.6));
       };
-      img.onerror = () => { sfBody.querySelector('#sfErr').textContent = '사진을 읽지 못했어요. 다른 사진으로 해 주세요.'; };
-      img.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('image')); };
+      img.src = url;
+    });
   }
-  function saveStamp() {
+  // 같은 사진인지 알아보는 짧은 지문 (FNV-1a)
+  function photoHash(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+  // 지금 가게 근처(STAMP.nearM)에 있는지. 위치 오차만큼(최대 500m)은 봐 줘요
+  function checkNear(m) {
+    return new Promise((ok) => {
+      if (!navigator.geolocation) { ok({ ok: false, msg: '이 기기에서는 위치를 확인할 수 없어요. 휴대폰으로 가게에서 받아 주세요.' }); return; }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const d = U.km({ lat: pos.coords.latitude, lng: pos.coords.longitude }, m) * 1000;
+        ok(d <= STAMP.nearM + Math.min(pos.coords.accuracy || 0, 500) ? { ok: true }
+          : { ok: false, msg: `지금 가게에서 ${U.fmtKm(d / 1000)} 떨어져 있어요. 가게 ${STAMP.nearM}m 안에서 다시 눌러 주세요.` });
+      }, (e) => ok({ ok: false, msg: e.code === 1 ? '위치 권한을 허용해야 스탬프를 받을 수 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.' : '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.' }),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    });
+  }
+  function wonTxt(n) { return `${Number(n).toLocaleString('ko-KR')}원`; }
+  function spentSum() { return SD.list.reduce((t, s) => t + (s.amount || 0), 0); }
+  function stampMeta(s) { return `${s.amount ? ` · ${wonTxt(s.amount)}` : ''}${s.loc === 'ok' ? ' · 📍 가게 근처 확인' : s.loc === 'demo' ? ' · 시연용' : ''}`; }
+  let saving = false;
+  async function saveStamp() {
+    if (saving) return;
     const err = sfBody.querySelector('#sfErr');
+    err.textContent = '';
     if (sf.mid == null) { err.textContent = '혜택 받은 가게를 골라 주세요.'; return; }
-    if (!sf.photo) { err.textContent = '영수증 사진을 찍거나 골라 주세요.'; return; }
-    SD = sload();                 // 다른 탭(앱)에서 받은 스탬프를 덮어쓰지 않게 한 번 더 읽어요
-    const today = dkey(new Date());
-    if (SD.list.some((s) => s.mid === sf.mid && s.date === today)) { err.textContent = '이 가게는 오늘 이미 스탬프를 받았어요. 내일 다시 받을 수 있어요.'; return; }
-    const m = mById[sf.mid];
-    SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: sf.photo });
+    if (!sf.photo) { err.textContent = '영수증 사진을 찍거나 앨범에서 골라 주세요.'; return; }
+    const amount = Number(sf.amount.replace(/\D/g, ''));
+    if (!amount) { err.textContent = '영수증에 찍힌 결제 금액을 적어 주세요.'; sfBody.querySelector('#sfAmt').focus(); return; }
+    if (!sf.ok) { err.textContent = '영수증에 가게 이름과 오늘 날짜가 찍혀 있는지 보고 체크해 주세요.'; return; }
+    const m = mById[sf.mid], today = dkey(new Date());
+    const blocked = () => {       // 다른 탭(앱)에서 받은 스탬프도 보도록 저장된 기록을 다시 읽어서 봐요
+      SD = sload();
+      if (SD.list.some((s) => s.mid === m.id && s.date === today)) return '이 가게는 오늘 이미 스탬프를 받았어요. 내일 다시 받을 수 있어요.';
+      if (SD.list.some((s) => s.ph && s.ph === sf.ph)) return '이미 스탬프를 받은 영수증 사진이에요. 새 영수증을 찍어 주세요.';
+      return '';
+    };
+    if ((err.textContent = blocked())) return;
+    let loc = DEMO ? 'demo' : 'none';
+    if (!DEMO && STAMP.nearM && U.hasPos(m)) {
+      const btn = sfBody.querySelector('[data-save]');
+      saving = true; btn.disabled = true; btn.textContent = '📍 가게 근처인지 확인 중…';
+      const r = await checkNear(m);
+      saving = false;
+      if (flow.hidden || sf.mid !== m.id) return;    // 확인하는 사이 창을 닫았거나 가게를 바꿨으면 그만
+      btn.disabled = false; btn.textContent = '스탬프 받기';
+      if (!r.ok) { err.textContent = r.msg; return; }
+      if ((err.textContent = blocked())) return;
+      loc = 'ok';                 // 좌표는 저장하지 않고 '확인했다'만 남겨요
+    }
+    SD.list.push({ mid: m.id, name: m.name, date: today, at: new Date().toISOString(), photo: sf.photo, ph: sf.ph, amount, loc });
     if (!ssave()) {               // 저장 공간이 차면 사진 없이라도 스탬프는 남겨요
       SD.list[SD.list.length - 1].photo = null;
       if (!ssave()) { SD.list.pop(); err.textContent = '저장 공간이 부족해 저장하지 못했어요.'; return; }
@@ -1719,7 +1861,7 @@ html.modal-open { overflow: hidden; }
   function openStampView(i) {
     const s = SD.list[i]; if (!s) return;
     sfBody.innerHTML = `${barHtml('<h2>내 스탬프</h2>')}
-      <div class="step"><h3>${esc(s.name)}</h3><span class="small">${esc(s.date.replace(/-/g, '.'))} 인증</span>
+      <div class="step"><h3>${esc(s.name)}</h3><span class="small">${esc(s.date.replace(/-/g, '.'))} 인증${stampMeta(s)}</span>
         ${s.photo ? `<img class="receipt-big" src="${s.photo}" alt="영수증 사진">` : '<div class="empty">사진 없이 저장된 스탬프예요.</div>'}</div>
       <button class="btn btn-ghost" type="button" data-del>이 스탬프 지우기</button>`;
     sfBody.querySelector('[data-del]').addEventListener('click', () => {
@@ -1737,7 +1879,7 @@ html.modal-open { overflow: hidden; }
       <div class="bigcount"><b>${SD.list.length}</b>도민증 스탬프</div>
       ${P ? `<div class="step"><h3>🧪 아직 제안 단계예요</h3><span class="small">시범 운영이 정해지면 받는 곳에서 이 화면을 도청 담당자에게 보여 주고 보상을 받는 방식이에요. 지금은 실제로 받을 수 없어요.</span></div>` : ''}
       <div class="step"><h3>🎁 ${esc(rewardName(g))}</h3><span class="small">${g.n}개 달성 · ${P ? '도청 지급 제안' : `${esc(STAMP.provider)} 지급<br>${esc(whereText)}에서 이 화면을 도청 담당자에게 보여 주세요`}</span></div>
-      <div class="step"><h3>인증한 가게</h3><ul class="notes">${SD.list.map((s) => `<li>${esc(s.date.replace(/-/g, '.'))} · ${esc(s.name)}</li>`).join('')}</ul></div>
+      <div class="step"><h3>인증한 가게${spentSum() ? `<small>도민증으로 쓴 금액 ${wonTxt(spentSum())}</small>` : ''}</h3><ul class="notes">${SD.list.map((s) => `<li>${esc(s.date.replace(/-/g, '.'))} · ${esc(s.name)}${s.amount ? ` · ${wonTxt(s.amount)}` : ''}</li>`).join('')}</ul></div>
       ${P ? '' : `<button class="btn btn-primary" type="button" data-give>도청 담당자 확인 · 지급 완료</button>
       <p class="small">도청 담당자가 확인한 뒤에 눌러 주세요. 같은 보상은 다시 받을 수 없어요.</p>`}`;
     rvBody.querySelector('[data-close]').addEventListener('click', () => closeModal(rv));
